@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Modular CoreXY Tool Machine — Interactive 3D Assembly Explorer</title>
+  <title>Modular CoreXY Desktop Tool Machine — Interactive 3D Simulator</title>
   <style>
     :root {
       --bg: #0b0f17;
@@ -28,7 +28,7 @@
     .topbar {
       position: fixed; top: 14px; left: 14px; right: 14px;
       display: flex; align-items: center; justify-content: space-between;
-      gap: 12px; pointer-events: none; z-index: 10;
+      gap: 12px; pointer-events: none; z-index: 10; flex-wrap: wrap;
     }
     .brand {
       pointer-events: auto;
@@ -48,50 +48,53 @@
     .brand h1 { font-size: 14px; font-weight: 700; letter-spacing: 0.2px; }
     .brand p { font-size: 11px; color: var(--muted); margin-top: 2px; }
 
-    .top-actions { pointer-events: auto; display: flex; gap: 8px; }
+    .top-actions { pointer-events: auto; display: flex; gap: 6px; flex-wrap: wrap; }
     .pill-link, .btn-sm {
       background: var(--panel);
       backdrop-filter: blur(12px);
       border: 1px solid var(--border);
       color: var(--text);
       text-decoration: none;
-      font-size: 12px; font-weight: 600;
-      padding: 8px 13px; border-radius: 10px;
+      font-size: 11px; font-weight: 600;
+      padding: 8px 11px; border-radius: 10px;
       cursor: pointer; transition: 0.16s ease;
-      display: inline-flex; align-items: center; gap: 6px;
+      display: inline-flex; align-items: center; gap: 5px;
     }
-    .pill-link:hover, .btn-sm:hover {
+    .pill-link:hover, .btn-sm:hover, .btn-sm.active {
       border-color: var(--accent);
       color: #fff;
-      background: rgba(30, 41, 59, 0.92);
+      background: rgba(30, 41, 59, 0.94);
     }
 
     .panel {
       position: fixed; top: 82px; left: 14px;
-      width: 325px; max-height: calc(100vh - 102px);
+      width: 334px; max-height: calc(100vh - 102px);
       overflow-y: auto;
       background: var(--panel);
       backdrop-filter: blur(12px);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 16px;
+      padding: 15px;
       z-index: 10;
       box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
     }
+    .panel::-webkit-scrollbar { width: 5px; }
+    .panel::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.25); border-radius: 3px; }
+
     .sec-title {
       font-size: 10px; font-weight: 700; letter-spacing: 1px;
       text-transform: uppercase; color: var(--muted);
-      margin-bottom: 10px; margin-top: 14px;
+      margin-bottom: 8px; margin-top: 13px;
     }
     .sec-title:first-child { margin-top: 0; }
 
-    .preset-list { display: flex; flex-direction: column; gap: 8px; }
+    .preset-list { display: flex; flex-direction: column; gap: 7px; }
     .preset-btn {
       width: 100%; text-align: left;
       background: rgba(15, 23, 42, 0.72);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 10px 12px; color: var(--text);
+      padding: 9px 11px; color: var(--text);
       cursor: pointer; transition: 0.16s ease;
     }
     .preset-btn:hover { border-color: rgba(56, 189, 248, 0.5); }
@@ -100,7 +103,7 @@
       background: rgba(56, 189, 248, 0.14);
     }
     .preset-name { font-size: 12px; font-weight: 700; display: flex; justify-content: space-between; align-items: center; }
-    .preset-sub { font-size: 11px; color: var(--muted); margin-top: 3px; }
+    .preset-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
     .tag {
       font-size: 9px; font-weight: 700; padding: 2px 6px;
       border-radius: 5px; text-transform: uppercase;
@@ -113,9 +116,8 @@
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 10px 12px;
-      margin-top: 10px;
     }
-    .slider-row { margin-bottom: 10px; }
+    .slider-row { margin-bottom: 9px; }
     .slider-row:last-child { margin-bottom: 0; }
     .slider-head {
       display: flex; justify-content: space-between;
@@ -124,28 +126,59 @@
     .slider-val { color: var(--accent); font-weight: 700; font-family: monospace; }
     input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
 
-    .toggle-grid {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
-    }
-    .chk-pill {
-      display: flex; align-items: center; gap: 6px;
-      font-size: 11px; color: var(--text);
-      background: rgba(15, 23, 42, 0.65);
+    .pattern-row { display: flex; gap: 6px; margin-top: 8px; align-items: center; }
+    select {
+      flex: 1;
+      background: rgba(15, 23, 42, 0.9);
       border: 1px solid var(--border);
-      border-radius: 8px; padding: 7px 9px; cursor: pointer;
+      color: var(--text);
+      font-size: 11px; font-weight: 600;
+      padding: 7px 8px; border-radius: 8px;
     }
-    .chk-pill input { accent-color: var(--accent); }
 
-    .action-row { display: flex; gap: 8px; margin-top: 10px; }
+    .action-row { display: flex; gap: 6px; margin-top: 8px; }
     .btn-primary {
       flex: 1; background: rgba(56, 189, 248, 0.18);
       border: 1px solid var(--accent); color: #fff;
-      font-size: 12px; font-weight: 700;
+      font-size: 11px; font-weight: 700;
       padding: 8px 10px; border-radius: 9px; cursor: pointer;
     }
     .btn-primary.running {
       background: rgba(34, 197, 94, 0.22);
       border-color: var(--green);
+    }
+    .btn-ghost {
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid var(--border); color: var(--muted);
+      font-size: 11px; font-weight: 600;
+      padding: 8px 10px; border-radius: 9px; cursor: pointer;
+    }
+    .btn-ghost:hover { color: #fff; border-color: var(--accent); }
+
+    .toggle-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .chk-pill {
+      display: flex; align-items: center; gap: 6px;
+      font-size: 11px; color: var(--text);
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 8px; padding: 6px 8px; cursor: pointer;
+    }
+    .chk-pill input { accent-color: var(--accent); }
+
+    .telemetry {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px; line-height: 1.55; color: #cbd5e1;
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 10px; padding: 9px 11px;
+    }
+    .telemetry strong { color: var(--accent); }
+    .hint-bar {
+      position: fixed; bottom: 14px; right: 14px;
+      background: var(--panel); backdrop-filter: blur(10px);
+      border: 1px solid var(--border); border-radius: 10px;
+      padding: 7px 12px; font-size: 11px; color: var(--muted);
+      z-index: 10; pointer-events: none;
     }
 
     #loader {
@@ -175,7 +208,7 @@
 <body>
   <div id="loader">
     <div class="spinner"></div>
-    <div id="loader-text">Loading Modular CoreXY CAD assembly (0 / 15)...</div>
+    <div id="loader-text">Loading Modular CoreXY 3D CAD Simulator (0 / 14)...</div>
   </div>
 
   <div id="viewport"></div>
@@ -189,9 +222,13 @@
       </div>
     </div>
     <div class="top-actions">
-      <button class="btn-sm" id="reset-cam">Reset Camera</button>
+      <button class="btn-sm active" data-cam="iso">Isometric</button>
+      <button class="btn-sm" data-cam="top">Top Belts</button>
+      <button class="btn-sm" data-cam="toolhead">Toolhead</button>
+      <button class="btn-sm" data-cam="motors">Rear Motors</button>
+      <button class="btn-sm" data-cam="front">Front Profile</button>
       <a class="pill-link" href="https://github.com/Chrishack13/modular-xy-tool-machine" target="_blank" rel="noopener">
-        GitHub Repository &rarr;
+        GitHub Repo &rarr;
       </a>
     </div>
   </div>
@@ -201,7 +238,7 @@
     <div class="preset-list">
       <button class="preset-btn active" data-mode="laser">
         <div class="preset-name">Phase 1: 10W Diode Laser <span class="tag tag-p1">2-Axis</span></div>
-        <div class="preset-sub">Manual Z-focus dovetail + air-assist + orange shield</div>
+        <div class="preset-sub">450 nm focus dovetail + air-assist + orange shield</div>
       </button>
       <button class="preset-btn" data-mode="plotter">
         <div class="preset-name">Phase 1: Pen / PCB Plotter <span class="tag tag-p1">Safe Cal</span></div>
@@ -213,7 +250,7 @@
       </button>
     </div>
 
-    <div class="sec-title">Live Kinematics &amp; Quick-Change</div>
+    <div class="sec-title">Live CoreXY Kinematics &amp; Simulation</div>
     <div class="control-box">
       <div class="slider-row">
         <div class="slider-head"><span>X Axis Travel</span><span class="slider-val" id="val-x">0 mm</span></div>
@@ -228,22 +265,39 @@
         <input type="range" id="slider-z" min="0" max="50" value="0" step="1" />
       </div>
       <div class="slider-row">
-        <div class="slider-head"><span>Toolhead Quick-Change Explode</span><span class="slider-val" id="val-exp">0 mm</span></div>
+        <div class="slider-head"><span>Quick-Change Tool Explode</span><span class="slider-val" id="val-exp">0 mm</span></div>
         <input type="range" id="slider-exp" min="0" max="80" value="0" step="1" />
       </div>
+      <div class="pattern-row">
+        <select id="demo-pattern">
+          <option value="pcb">Pattern: PCB Trace Isolation</option>
+          <option value="star">Pattern: Laser Star Cut</option>
+          <option value="square">Pattern: 100&times;100 Calibration</option>
+        </select>
+      </div>
       <div class="action-row">
-        <button class="btn-primary" id="btn-demo">Auto-Demo Pattern</button>
+        <button class="btn-primary running" id="btn-demo">Pause Demo</button>
+        <button class="btn-ghost" id="btn-clear">Clear Trail</button>
       </div>
     </div>
 
-    <div class="sec-title">Layer Visibility</div>
+    <div class="sec-title">3D Plane &amp; Visibility</div>
     <div class="toggle-grid">
       <label class="chk-pill"><input type="checkbox" id="chk-bed" checked /> Honeycomb Bed</label>
-      <label class="chk-pill"><input type="checkbox" id="chk-belts" checked /> CoreXY Belts</label>
+      <label class="chk-pill"><input type="checkbox" id="chk-belts" checked /> Live Belts</label>
       <label class="chk-pill"><input type="checkbox" id="chk-elec" checked /> Electronics</label>
-      <label class="chk-pill"><input type="checkbox" id="chk-beam" checked /> Laser Beam</label>
+      <label class="chk-pill"><input type="checkbox" id="chk-trail" checked /> Draw Path</label>
+    </div>
+
+    <div class="sec-title">Live CoreXY Telemetry</div>
+    <div class="telemetry" id="telemetry-box">
+      <strong>Pos:</strong> X=0.0 Y=0.0 Z=0.0 mm<br/>
+      <strong>CoreXY:</strong> &Delta;A=0.0 &Delta;B=0.0 mm<br/>
+      <strong>Tool:</strong> 10W Diode Laser (450 nm)
     </div>
   </aside>
+
+  <div class="hint-bar">Left-Drag: Orbit &bull; Scroll: Zoom &bull; Right-Drag: Pan 3D Plane</div>
 
   <script type="module">
     import * as THREE from 'three';
@@ -251,26 +305,52 @@
     import { STLLoader } from 'three/addons/loaders/STLLoader.js';
 
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 1, 5000);
-    camera.position.set(490, 440, 560);
+    const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 1, 6000);
+    camera.position.set(520, 460, 580);
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.12;
     renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     document.getElementById('viewport').appendChild(renderer.domElement);
 
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
     controls.target.set(0, 75, 0);
 
-    scene.add(new THREE.AmbientLight(0xdbeafe, 0.85));
-    const keyLight = new THREE.DirectionalLight(0xffffff, 1.5);
-    keyLight.position.set(420, 680, 420);
+    // Studio & rim lighting
+    scene.add(new THREE.HemisphereLight(0xdbeafe, 0x1e293b, 0.85));
+    const keyLight = new THREE.DirectionalLight(0xffffff, 1.85);
+    keyLight.position.set(460, 760, 460);
+    keyLight.castShadow = true;
+    keyLight.shadow.mapSize.set(2048, 2048);
+    keyLight.shadow.camera.near = 100;
+    keyLight.shadow.camera.far = 2200;
+    const sd = 480;
+    keyLight.shadow.camera.left = -sd;
+    keyLight.shadow.camera.right = sd;
+    keyLight.shadow.camera.top = sd;
+    keyLight.shadow.camera.bottom = -sd;
     scene.add(keyLight);
-    const fillLight = new THREE.DirectionalLight(0x38bdf8, 0.55);
-    fillLight.position.set(-450, 260, -350);
+
+    const fillLight = new THREE.DirectionalLight(0x38bdf8, 0.7);
+    fillLight.position.set(-500, 280, -400);
     scene.add(fillLight);
+
+    const rimLight = new THREE.DirectionalLight(0xfef3c7, 0.45);
+    rimLight.position.set(80, -180, -520);
+    scene.add(rimLight);
+
+    // 3D Workshop Floor Grid Plane directly under MDF rubber feet (Z_scad = -26 -> Y_three = -26)
+    const floorGrid = new THREE.GridHelper(1600, 32, 0x38bdf8, 0x1e293b);
+    floorGrid.position.set(0, -26, 0);
+    floorGrid.material.opacity = 0.42;
+    floorGrid.material.transparent = true;
+    scene.add(floorGrid);
 
     // Coordinate root: OpenSCAD Z-up -> Three.js Y-up
     const machineRoot = new THREE.Group();
@@ -285,49 +365,137 @@
     machineRoot.add(gantryGroup);
     gantryGroup.add(carriageGroup);
     carriageGroup.add(toolPivotGroup);
+    toolPivotGroup.add(zCarriageGroup);
 
     const mats = {
-      mdf:      new THREE.MeshStandardMaterial({ color: 0xb68652, roughness: 0.85, metalness: 0.05 }),
-      bed:      new THREE.MeshStandardMaterial({ color: 0x262b33, roughness: 0.55, metalness: 0.55 }),
-      alu:      new THREE.MeshStandardMaterial({ color: 0xc2c8d1, roughness: 0.35, metalness: 0.80 }),
-      rail:     new THREE.MeshStandardMaterial({ color: 0x3b424d, roughness: 0.35, metalness: 0.78 }),
+      mdf:      new THREE.MeshStandardMaterial({ color: 0xb68652, roughness: 0.85, metalness: 0.04 }),
+      bed:      new THREE.MeshStandardMaterial({ color: 0x262b33, roughness: 0.50, metalness: 0.62 }),
+      alu:      new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.30, metalness: 0.82 }),
+      rail:     new THREE.MeshStandardMaterial({ color: 0x3b424d, roughness: 0.32, metalness: 0.80 }),
       petgOrg:  new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.42, metalness: 0.08 }),
       petgCyan: new THREE.MeshStandardMaterial({ color: 0x0ea5e9, roughness: 0.42, metalness: 0.08 }),
-      motor:    new THREE.MeshStandardMaterial({ color: 0x242830, roughness: 0.45, metalness: 0.65 }),
-      elec:     new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.50, metalness: 0.25 }),
-      belts:    new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.55, metalness: 0.15 }),
-      laser:    new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.35, metalness: 0.60 }),
+      motor:    new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.45, metalness: 0.65 }),
+      elec:     new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.48, metalness: 0.25 }),
+      laser:    new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.34, metalness: 0.62 }),
       plotter:  new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.45, metalness: 0.20 }),
-      zframe:   new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.45, metalness: 0.30 }),
-      spindle:  new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.30, metalness: 0.82 }),
+      zframe:   new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.44, metalness: 0.32 }),
+      spindle:  new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.28, metalness: 0.84 }),
     };
 
     const partsList = [
-      { file: 'mdf_baseboard.stl',           mat: mats.mdf,      parent: machineRoot,     key: 'mdf' },
-      { file: 'honeycomb_bed.stl',           mat: mats.bed,      parent: machineRoot,     key: 'bed' },
-      { file: 'frame_extrusions_2040.stl',   mat: mats.alu,      parent: machineRoot,     key: 'alu' },
-      { file: 'frame_mgn12h_rails.stl',      mat: mats.rail,     parent: machineRoot,     key: 'rails' },
-      { file: 'frame_printed_corners.stl',   mat: mats.petgOrg,  parent: machineRoot,     key: 'corners' },
-      { file: 'frame_motors_pulleys.stl',    mat: mats.motor,    parent: machineRoot,     key: 'motors' },
-      { file: 'frame_electronics_box.stl',   mat: mats.elec,     parent: machineRoot,     key: 'elec' },
-      { file: 'belts_static_frame.stl',      mat: mats.belts,    parent: machineRoot,     key: 'belts' },
-      { file: 'gantry_y_beam_rail.stl',      mat: mats.alu,      parent: gantryGroup,     key: 'gantryBeam' },
-      { file: 'gantry_y_printed_joiners.stl',mat: mats.petgOrg,  parent: gantryGroup,     key: 'gantryJoiners' },
-      { file: 'carriage_x_universal.stl',    mat: mats.petgCyan, parent: carriageGroup,   key: 'carriage' },
-      { file: 'tool_laser_module.stl',       mat: mats.laser,    parent: toolPivotGroup,  key: 'toolLaser' },
-      { file: 'tool_pen_plotter.stl',        mat: mats.plotter,  parent: toolPivotGroup,  key: 'toolPlotter' },
-      { file: 'tool_z_axis_frame.stl',       mat: mats.zframe,   parent: toolPivotGroup,  key: 'toolZFrame' },
-      { file: 'tool_z_spindle_carriage.stl', mat: mats.spindle,  parent: zCarriageGroup,  key: 'toolZSpindle' },
+      { file: 'mdf_baseboard.stl',            mat: mats.mdf,      parent: machineRoot,    key: 'mdf' },
+      { file: 'honeycomb_bed.stl',            mat: mats.bed,      parent: machineRoot,    key: 'bed' },
+      { file: 'frame_extrusions_2040.stl',    mat: mats.alu,      parent: machineRoot,    key: 'alu' },
+      { file: 'frame_mgn12h_rails.stl',       mat: mats.rail,     parent: machineRoot,    key: 'rails' },
+      { file: 'frame_printed_corners.stl',    mat: mats.petgOrg,  parent: machineRoot,    key: 'corners' },
+      { file: 'frame_motors_pulleys.stl',     mat: mats.motor,    parent: machineRoot,    key: 'motors' },
+      { file: 'frame_electronics_box.stl',    mat: mats.elec,     parent: machineRoot,    key: 'elec' },
+      { file: 'gantry_y_beam_rail.stl',       mat: mats.alu,      parent: gantryGroup,    key: 'gantryBeam' },
+      { file: 'gantry_y_printed_joiners.stl', mat: mats.petgOrg,  parent: gantryGroup,    key: 'gantryJoiners' },
+      { file: 'carriage_x_universal.stl',     mat: mats.petgCyan, parent: carriageGroup,  key: 'carriage' },
+      { file: 'tool_laser_module.stl',        mat: mats.laser,    parent: toolPivotGroup, key: 'toolLaser' },
+      { file: 'tool_pen_plotter.stl',         mat: mats.plotter,  parent: toolPivotGroup, key: 'toolPlotter' },
+      { file: 'tool_z_axis_frame.stl',        mat: mats.zframe,   parent: toolPivotGroup, key: 'toolZFrame' },
+      { file: 'tool_z_spindle_carriage.stl',  mat: mats.spindle,  parent: zCarriageGroup, key: 'toolZSpindle' },
     ];
-    toolPivotGroup.add(zCarriageGroup);
 
-    // Simulated dynamic 450nm laser beam (local origin X=0, Y=-82, Z=23..78)
-    const beamGeo = new THREE.CylinderGeometry(1.1, 0.3, 55, 16);
+    // Live Dynamic Dual-Plane CoreXY Belts (18 segments updated smoothly with (x, y))
+    const beltGroup = new THREE.Group();
+    machineRoot.add(beltGroup);
+    const unitBox = new THREE.BoxGeometry(1, 1, 1);
+    const beltMatA = new THREE.MeshStandardMaterial({ color: 0x22d3ee, roughness: 0.45, metalness: 0.15 });
+    const beltMatB = new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.45, metalness: 0.15 });
+
+    const beltSegMeshesA = Array.from({ length: 9 }, () => {
+      const m = new THREE.Mesh(unitBox, beltMatA);
+      beltGroup.add(m);
+      return m;
+    });
+    const beltSegMeshesB = Array.from({ length: 9 }, () => {
+      const m = new THREE.Mesh(unitBox, beltMatB);
+      beltGroup.add(m);
+      return m;
+    });
+
+    function placeBeltSeg(mesh, x1, y1, x2, y2, zPlane) {
+      const dx = x2 - x1;
+      const dy = y2 - y1;
+      const len = Math.hypot(dx, dy);
+      if (len < 0.5) { mesh.visible = false; return; }
+      mesh.visible = true;
+      mesh.position.set((x1 + x2) / 2, (y1 + y2) / 2, zPlane);
+      mesh.rotation.set(0, 0, Math.atan2(dy, dx));
+      mesh.scale.set(len, 1.6, 10.0);
+    }
+
+    // Spinning Rotor Indicators atop Motor A (-190, 276, 145.5) & Motor B (+190, 276, 127.5)
+    function createPulleySpinner(colorHex) {
+      const g = new THREE.Group();
+      const disk = new THREE.Mesh(
+        new THREE.CylinderGeometry(7.2, 7.2, 2.2, 24),
+        new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.3, metalness: 0.6 })
+      );
+      disk.rotation.x = Math.PI / 2;
+      const bar = new THREE.Mesh(
+        new THREE.BoxGeometry(13.5, 2.2, 2.6),
+        new THREE.MeshBasicMaterial({ color: 0xffffff })
+      );
+      bar.position.z = 0.6;
+      g.add(disk, bar);
+      return g;
+    }
+    const rotorA = createPulleySpinner(0x22d3ee);
+    rotorA.position.set(-190, 276, 146.2);
+    const rotorB = createPulleySpinner(0xf59e0b);
+    rotorB.position.set(190, 276, 128.2);
+    machineRoot.add(rotorA, rotorB);
+
+    // Simulated 450 nm Diode Laser Beam & Glowing Focal Dot
+    const beamGeo = new THREE.CylinderGeometry(1.1, 0.25, 55, 16);
     beamGeo.rotateX(Math.PI / 2);
-    const beamMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.78 });
+    const beamMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.85 });
     const laserBeamMesh = new THREE.Mesh(beamGeo, beamMat);
     laserBeamMesh.position.set(0, -82, 50.5);
-    toolPivotGroup.add(laserBeamMesh);
+    const focalGlow = new THREE.Mesh(
+      new THREE.SphereGeometry(2.4, 16, 16),
+      new THREE.MeshBasicMaterial({ color: 0xe0f2fe })
+    );
+    focalGlow.position.set(0, -82, 23.4);
+    toolPivotGroup.add(laserBeamMesh, focalGlow);
+
+    // Live Workpiece Trail (Laser burn / Pen ink / PCB copper isolation trace)
+    const MAX_TRAIL = 500;
+    const trailPositions = new Float32Array(MAX_TRAIL * 3);
+    const trailGeo = new THREE.BufferGeometry();
+    trailGeo.setAttribute('position', new THREE.BufferAttribute(trailPositions, 3));
+    trailGeo.setDrawRange(0, 0);
+    const trailMat = new THREE.LineBasicMaterial({ color: 0x38bdf8 });
+    const trailLine = new THREE.Line(trailGeo, trailMat);
+    machineRoot.add(trailLine);
+    let trailCount = 0;
+
+    function clearTrail() {
+      trailCount = 0;
+      trailGeo.setDrawRange(0, 0);
+    }
+
+    function pushTrailPoint(px, py) {
+      if (trailCount > 0) {
+        const lx = trailPositions[(trailCount - 1) * 3];
+        const ly = trailPositions[(trailCount - 1) * 3 + 1];
+        if (Math.hypot(px - lx, py - ly) < 1.5) return;
+      }
+      if (trailCount >= MAX_TRAIL) {
+        trailPositions.copyWithin(0, 3);
+        trailCount = MAX_TRAIL - 1;
+      }
+      trailPositions[trailCount * 3] = px;
+      trailPositions[trailCount * 3 + 1] = py;
+      trailPositions[trailCount * 3 + 2] = 23.5;
+      trailCount++;
+      trailGeo.attributes.position.needsUpdate = true;
+      trailGeo.setDrawRange(0, trailCount);
+    }
 
     const meshes = {};
     const loader = new STLLoader();
@@ -338,11 +506,13 @@
         loader.load(`models/${item.file}`, geo => {
           geo.computeVertexNormals();
           const m = new THREE.Mesh(geo, item.mat);
+          m.castShadow = true;
+          m.receiveShadow = true;
           item.parent.add(m);
           meshes[item.key] = m;
           loaded++;
           document.getElementById('loader-text').textContent =
-            `Loading Modular CoreXY CAD assembly (${loaded} / ${partsList.length})...`;
+            `Loading Modular CoreXY 3D CAD Simulator (${loaded} / ${partsList.length})...`;
           resolve();
         }, undefined, reject);
       })));
@@ -351,13 +521,57 @@
     }
 
     let activeMode = 'laser';
-    let demoRunning = false;
+    let demoRunning = true;
     let demoPhase = 0;
+    let camLerpTarget = null;
 
     const sX = document.getElementById('slider-x');
     const sY = document.getElementById('slider-y');
     const sZ = document.getElementById('slider-z');
     const sExp = document.getElementById('slider-exp');
+
+    function updateDynamicBelts(x, y) {
+      const P = 6.37;
+      const gyB = y + 26.0;
+      const gyF = y + 19.63;
+      const gyR = y + 32.37;
+      const yo = 266.37;
+      const yi = 253.63;
+      const jx = 247.26;
+      const rcy = 243.63;
+
+      // Belt A (Z = 138.0)
+      const aSegs = [
+        [-190 - P, 276, -202.74 + P, 256.37],
+        [-202.74, 250, -260, 250],
+        [-yo, rcy, -yo, -242],
+        [-yi, -242, -yi, gyF],
+        [-jx, gyB, x - 18, gyB],
+        [x + 18, gyB, jx, gyB],
+        [yi, gyR, yi, rcy],
+        [jx, 250, -177.26, 250],
+        [-177.26 - P, 256.37, -190 + P, 276],
+      ];
+      aSegs.forEach((s, i) => placeBeltSeg(beltSegMeshesA[i], s[0], s[1], s[2], s[3], 138.0));
+
+      // Belt B (Z = 120.0)
+      const bSegs = [
+        [190 + P, 276, 202.74 - P, 256.37],
+        [202.74, 250, 260, 250],
+        [yo, rcy, yo, -242],
+        [yi, -242, yi, gyF],
+        [jx, gyB, x + 18, gyB],
+        [x - 18, gyB, -jx, gyB],
+        [-yi, gyR, -yi, rcy],
+        [-jx, 250, 177.26, 250],
+        [177.26 + P, 256.37, 190 - P, 276],
+      ];
+      bSegs.forEach((s, i) => placeBeltSeg(beltSegMeshesB[i], s[0], s[1], s[2], s[3], 120.0));
+
+      // Spin rear NEMA 17 pulley rotors proportionally to CoreXY A = X+Y, B = X-Y
+      rotorA.rotation.z = (x + y) / P;
+      rotorB.rotation.z = (x - y) / P;
+    }
 
     function applyState() {
       const x = Number(sX.value);
@@ -375,15 +589,40 @@
       toolPivotGroup.position.y = -exp;
       zCarriageGroup.position.z = -z;
 
+      updateDynamicBelts(x, y);
+
       if (meshes.toolLaser)    meshes.toolLaser.visible = (activeMode === 'laser');
       if (meshes.toolPlotter)  meshes.toolPlotter.visible = (activeMode === 'plotter');
       if (meshes.toolZFrame)   meshes.toolZFrame.visible = (activeMode === 'pcb_cnc');
       if (meshes.toolZSpindle) meshes.toolZSpindle.visible = (activeMode === 'pcb_cnc');
 
-      if (meshes.bed)   meshes.bed.visible = document.getElementById('chk-bed').checked;
-      if (meshes.belts) meshes.belts.visible = document.getElementById('chk-belts').checked;
-      if (meshes.elec)  meshes.elec.visible = document.getElementById('chk-elec').checked;
-      laserBeamMesh.visible = (activeMode === 'laser') && document.getElementById('chk-beam').checked;
+      if (meshes.bed)  meshes.bed.visible = document.getElementById('chk-bed').checked;
+      beltGroup.visible = document.getElementById('chk-belts').checked;
+      if (meshes.elec) meshes.elec.visible = document.getElementById('chk-elec').checked;
+
+      const laserOn = (activeMode === 'laser') && (exp < 5);
+      laserBeamMesh.visible = laserOn;
+      focalGlow.visible = laserOn;
+
+      const drawTrail = document.getElementById('chk-trail').checked && (exp < 5);
+      trailLine.visible = drawTrail;
+      if (drawTrail) {
+        const yOff = activeMode === 'laser' ? -82 : (activeMode === 'plotter' ? -60 : -101);
+        const toolY = y + yOff;
+        if (Math.abs(x) < 165 && toolY > -195 && toolY < 145) {
+          pushTrailPoint(x, toolY);
+        }
+      }
+
+      const toolLabel = activeMode === 'laser'
+        ? '10W Diode Laser (450 nm)'
+        : activeMode === 'plotter'
+          ? 'Spring Pen / PCB Marker'
+          : '3-Axis ER11 PCB Spindle';
+      document.getElementById('telemetry-box').innerHTML =
+        `<strong>Pos:</strong> X=${x.toFixed(1)} Y=${y.toFixed(1)} Z=${z.toFixed(1)} mm<br/>` +
+        `<strong>CoreXY:</strong> &Delta;A=${(x + y).toFixed(1)} &Delta;B=${(x - y).toFixed(1)} mm<br/>` +
+        `<strong>Tool:</strong> ${toolLabel}`;
     }
 
     document.querySelectorAll('.preset-btn').forEach(btn => {
@@ -391,33 +630,58 @@
         document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
         activeMode = btn.dataset.mode;
+        trailMat.color.setHex(
+          activeMode === 'laser' ? 0x38bdf8 : activeMode === 'plotter' ? 0xf59e0b : 0x4ade80
+        );
+        clearTrail();
         document.getElementById('z-row').style.display = (activeMode === 'pcb_cnc') ? 'block' : 'none';
         applyState();
       });
     });
 
+    const CAM_VIEWS = {
+      iso:      { pos: [520, 460, 580], target: [0, 75, 0] },
+      top:      { pos: [0, 920, 10],    target: [0, 60, 0] },
+      toolhead: { pos: [210, 230, 260], target: [0, 110, 30] },
+      motors:   { pos: [0, 300, -560],  target: [0, 105, -240] },
+      front:    { pos: [0, 175, 640],   target: [0, 95, 0] },
+    };
+
+    document.querySelectorAll('[data-cam]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-cam]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const v = CAM_VIEWS[btn.dataset.cam];
+        camLerpTarget = {
+          pos: new THREE.Vector3(...v.pos),
+          target: new THREE.Vector3(...v.target),
+        };
+      });
+    });
+
     [sX, sY, sZ, sExp].forEach(el => el.addEventListener('input', () => {
       demoRunning = false;
-      document.getElementById('btn-demo').classList.remove('running');
-      document.getElementById('btn-demo').textContent = 'Auto-Demo Pattern';
+      const btn = document.getElementById('btn-demo');
+      btn.classList.remove('running');
+      btn.textContent = 'Run Demo';
       applyState();
     }));
 
-    ['chk-bed', 'chk-belts', 'chk-elec', 'chk-beam'].forEach(id =>
+    ['chk-bed', 'chk-belts', 'chk-elec', 'chk-trail'].forEach(id =>
       document.getElementById(id).addEventListener('change', applyState)
     );
+
+    document.getElementById('btn-clear').addEventListener('click', clearTrail);
+    document.getElementById('demo-pattern').addEventListener('change', () => {
+      demoPhase = 0;
+      clearTrail();
+    });
 
     document.getElementById('btn-demo').addEventListener('click', () => {
       demoRunning = !demoRunning;
       const btn = document.getElementById('btn-demo');
       btn.classList.toggle('running', demoRunning);
-      btn.textContent = demoRunning ? 'Stop Auto-Demo' : 'Auto-Demo Pattern';
-    });
-
-    document.getElementById('reset-cam').addEventListener('click', () => {
-      camera.position.set(490, 440, 560);
-      controls.target.set(0, 75, 0);
-      controls.update();
+      btn.textContent = demoRunning ? 'Pause Demo' : 'Run Demo';
     });
 
     window.addEventListener('resize', () => {
@@ -426,16 +690,41 @@
       renderer.setSize(window.innerWidth, window.innerHeight);
     });
 
+    function samplePattern(t, kind) {
+      if (kind === 'square') {
+        const p = (t % 4);
+        let sx = 0, sy = 0;
+        if (p < 1) { sx = -50 + p * 100; sy = -50; }
+        else if (p < 2) { sx = 50; sy = -50 + (p - 1) * 100; }
+        else if (p < 3) { sx = 50 - (p - 2) * 100; sy = 50; }
+        else { sx = -50; sy = 50 - (p - 3) * 100; }
+        return [sx, sy + 55];
+      }
+      if (kind === 'star') {
+        const r = 48 + 24 * Math.cos(5 * t);
+        return [r * Math.cos(t), r * Math.sin(t) + 55];
+      }
+      // PCB serpentine + trace pad loop
+      return [68 * Math.sin(t * 1.4), 45 * Math.cos(t * 2.1) + 55];
+    }
+
     function animate() {
       requestAnimationFrame(animate);
       if (demoRunning) {
         demoPhase += 0.025;
-        sX.value = Math.round(135 * Math.sin(demoPhase));
-        sY.value = Math.round(-10 + 115 * Math.cos(demoPhase * 0.7));
+        const pat = document.getElementById('demo-pattern').value;
+        const [px, py] = samplePattern(demoPhase, pat);
+        sX.value = Math.round(px);
+        sY.value = Math.round(py);
         if (activeMode === 'pcb_cnc') {
-          sZ.value = Math.round(18 + 14 * Math.sin(demoPhase * 2));
+          sZ.value = Math.round(32 + 6 * Math.sin(demoPhase * 3));
         }
         applyState();
+      }
+      if (camLerpTarget) {
+        camera.position.lerp(camLerpTarget.pos, 0.08);
+        controls.target.lerp(camLerpTarget.target, 0.08);
+        if (camera.position.distanceTo(camLerpTarget.pos) < 1.5) camLerpTarget = null;
       }
       controls.update();
       renderer.render(scene, camera);
