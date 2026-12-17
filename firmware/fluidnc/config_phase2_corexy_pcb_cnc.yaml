@@ -1,0 +1,115 @@
+# =============================================================================
+# FluidNC v3.7+ Configuration — Phase 2: 3-Axis CoreXY PCB Isolation CNC
+# Adds: 3rd NEMA 17 Z-Axis (T8x8 leadscrew = 400 steps/mm; change to 1600 for T8x2),
+#       Z-Max Homing Switch, PCB Copper Z-Probe (gpio.22), and Spindle PWM.
+# Working Envelope: 360 x 290 x 50 mm
+# =============================================================================
+
+board: MKS DLC32 v2.1
+name: Modular-CoreXY-PCB-CNC-P2
+
+kinematics:
+  CoreXY: {}
+
+stepping:
+  engine: I2S_STREAM
+  idle_ms: 255
+  pulse_us: 4
+  dir_delay_us: 1
+  disable_delay_us: 0
+
+axes:
+  shared_stepper_disable_pin: I2SO.0:low
+  x:
+    steps_per_mm: 80.000
+    max_rate_mm_per_min: 5000.000
+    acceleration_mm_per_sec2: 600.000
+    max_travel_mm: 360.000
+    soft_limits: true
+    homing:
+      cycle: 2
+      positive_direction: false
+      mpos_mm: 0.000
+      feed_mm_per_min: 300.000
+      seek_mm_per_min: 1500.000
+      settle_ms: 250
+    motor0:
+      limit_neg_pin: gpio.36:low
+      hard_limits: true
+      pulloff_mm: 2.000
+      stepstick:
+        step_pin: I2SO.1
+        direction_pin: I2SO.2
+
+  y:
+    steps_per_mm: 80.000
+    max_rate_mm_per_min: 5000.000
+    acceleration_mm_per_sec2: 600.000
+    max_travel_mm: 290.000
+    soft_limits: true
+    homing:
+      cycle: 2
+      positive_direction: false
+      mpos_mm: 0.000
+      feed_mm_per_min: 300.000
+      seek_mm_per_min: 1500.000
+      settle_ms: 250
+    motor0:
+      limit_neg_pin: gpio.35:low
+      hard_limits: true
+      pulloff_mm: 2.000
+      stepstick:
+        step_pin: I2SO.5
+        direction_pin: I2SO.6
+
+  z:
+    # T8x8 leadscrew (8 mm/rev) w/ 1/16 microstepping = 400.0 steps/mm.
+    # For finer T8x2 anti-backlash leadscrew, change steps_per_mm to 1600.000!
+    steps_per_mm: 400.000
+    max_rate_mm_per_min: 900.000
+    acceleration_mm_per_sec2: 200.000
+    max_travel_mm: 50.000
+    soft_limits: true
+    homing:
+      cycle: 1
+      positive_direction: true
+      mpos_mm: 0.000
+      feed_mm_per_min: 150.000
+      seek_mm_per_min: 500.000
+      settle_ms: 250
+    motor0:
+      limit_pos_pin: gpio.34:low
+      hard_limits: true
+      pulloff_mm: 2.000
+      stepstick:
+        step_pin: I2SO.3
+        direction_pin: I2SO.4
+
+i2so:
+  bck_pin: gpio.16
+  data_pin: gpio.21
+  ws_pin: gpio.17
+
+spi:
+  miso_pin: gpio.12
+  mosi_pin: gpio.13
+  sck_pin: gpio.14
+
+sdcard:
+  cs_pin: gpio.15
+  card_detect_pin: NO_PIN
+
+probe:
+  pin: gpio.22:low:pu
+  check_mode_start: true
+
+PWM:
+  pwm_hz: 5000
+  output_pin: gpio.32
+  enable_pin: NO_PIN
+  tool_num: 0
+  speed_map: 0=0.000% 10000=100.000%
+  off_on_alarm: true
+
+start:
+  must_home: true

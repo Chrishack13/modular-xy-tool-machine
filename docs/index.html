@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Modular CoreXY Tool Machine — Interactive 3D Assembly Explorer</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --panel: rgba(15, 23, 36, 0.88);
+      --border: rgba(148, 163, 184, 0.18);
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --green: #22c55e;
+      --amber: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: radial-gradient(circle at 50% 25%, #162033 0%, #0b0f17 72%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    }
+    #viewport { position: fixed; inset: 0; }
+    canvas { display: block; width: 100%; height: 100%; }
+
+    .topbar {
+      position: fixed; top: 14px; left: 14px; right: 14px;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; pointer-events: none; z-index: 10;
+    }
+    .brand {
+      pointer-events: auto;
+      background: var(--panel);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 16px;
+      display: flex; align-items: center; gap: 12px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+    .brand-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 12px var(--accent);
+    }
+    .brand h1 { font-size: 14px; font-weight: 700; letter-spacing: 0.2px; }
+    .brand p { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    .top-actions { pointer-events: auto; display: flex; gap: 8px; }
+    .pill-link, .btn-sm {
+      background: var(--panel);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      color: var(--text);
+      text-decoration: none;
+      font-size: 12px; font-weight: 600;
+      padding: 8px 13px; border-radius: 10px;
+      cursor: pointer; transition: 0.16s ease;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .pill-link:hover, .btn-sm:hover {
+      border-color: var(--accent);
+      color: #fff;
+      background: rgba(30, 41, 59, 0.92);
+    }
+
+    .panel {
+      position: fixed; top: 82px; left: 14px;
+      width: 325px; max-height: calc(100vh - 102px);
+      overflow-y: auto;
+      background: var(--panel);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      z-index: 10;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+    }
+    .sec-title {
+      font-size: 10px; font-weight: 700; letter-spacing: 1px;
+      text-transform: uppercase; color: var(--muted);
+      margin-bottom: 10px; margin-top: 14px;
+    }
+    .sec-title:first-child { margin-top: 0; }
+
+    .preset-list { display: flex; flex-direction: column; gap: 8px; }
+    .preset-btn {
+      width: 100%; text-align: left;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px; color: var(--text);
+      cursor: pointer; transition: 0.16s ease;
+    }
+    .preset-btn:hover { border-color: rgba(56, 189, 248, 0.5); }
+    .preset-btn.active {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.14);
+    }
+    .preset-name { font-size: 12px; font-weight: 700; display: flex; justify-content: space-between; align-items: center; }
+    .preset-sub { font-size: 11px; color: var(--muted); margin-top: 3px; }
+    .tag {
+      font-size: 9px; font-weight: 700; padding: 2px 6px;
+      border-radius: 5px; text-transform: uppercase;
+    }
+    .tag-p1 { background: rgba(56, 189, 248, 0.18); color: var(--accent); }
+    .tag-p2 { background: rgba(34, 197, 94, 0.18); color: var(--green); }
+
+    .control-box {
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-top: 10px;
+    }
+    .slider-row { margin-bottom: 10px; }
+    .slider-row:last-child { margin-bottom: 0; }
+    .slider-head {
+      display: flex; justify-content: space-between;
+      font-size: 11px; margin-bottom: 4px;
+    }
+    .slider-val { color: var(--accent); font-weight: 700; font-family: monospace; }
+    input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+
+    .toggle-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+    }
+    .chk-pill {
+      display: flex; align-items: center; gap: 6px;
+      font-size: 11px; color: var(--text);
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 8px; padding: 7px 9px; cursor: pointer;
+    }
+    .chk-pill input { accent-color: var(--accent); }
+
+    .action-row { display: flex; gap: 8px; margin-top: 10px; }
+    .btn-primary {
+      flex: 1; background: rgba(56, 189, 248, 0.18);
+      border: 1px solid var(--accent); color: #fff;
+      font-size: 12px; font-weight: 700;
+      padding: 8px 10px; border-radius: 9px; cursor: pointer;
+    }
+    .btn-primary.running {
+      background: rgba(34, 197, 94, 0.22);
+      border-color: var(--green);
+    }
+
+    #loader {
+      position: fixed; inset: 0; z-index: 50;
+      background: #0b0f17;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 14px;
+    }
+    .spinner {
+      width: 38px; height: 38px; border-radius: 50%;
+      border: 3px solid rgba(56, 189, 248, 0.2);
+      border-top-color: var(--accent);
+      animation: spin 0.9s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    #loader-text { font-size: 13px; color: var(--muted); }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="loader">
+    <div class="spinner"></div>
+    <div id="loader-text">Loading Modular CoreXY CAD assembly (0 / 15)...</div>
+  </div>
+
+  <div id="viewport"></div>
+
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-dot"></div>
+      <div>
+        <h1>Modular CoreXY Desktop Tool Machine</h1>
+        <p>360&times;330 mm Working Envelope &bull; Dual-Plane 10 mm CoreXY &bull; Quick-Change Toolhead</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="btn-sm" id="reset-cam">Reset Camera</button>
+      <a class="pill-link" href="https://github.com/Chrishack13/modular-xy-tool-machine" target="_blank" rel="noopener">
+        GitHub Repository &rarr;
+      </a>
+    </div>
+  </div>
+
+  <aside class="panel">
+    <div class="sec-title">Interchangeable Toolhead Mode</div>
+    <div class="preset-list">
+      <button class="preset-btn active" data-mode="laser">
+        <div class="preset-name">Phase 1: 10W Diode Laser <span class="tag tag-p1">2-Axis</span></div>
+        <div class="preset-sub">Manual Z-focus dovetail + air-assist + orange shield</div>
+      </button>
+      <button class="preset-btn" data-mode="plotter">
+        <div class="preset-name">Phase 1: Pen / PCB Plotter <span class="tag tag-p1">Safe Cal</span></div>
+        <div class="preset-sub">Spring-loaded marker for zero-hazard test runs</div>
+      </button>
+      <button class="preset-btn" data-mode="pcb_cnc">
+        <div class="preset-name">Phase 2: 3-Axis PCB CNC <span class="tag tag-p2">3-Axis</span></div>
+        <div class="preset-sub">3rd NEMA 17 + T8 leadscrew + ER11 spindle</div>
+      </button>
+    </div>
+
+    <div class="sec-title">Live Kinematics &amp; Quick-Change</div>
+    <div class="control-box">
+      <div class="slider-row">
+        <div class="slider-head"><span>X Axis Travel</span><span class="slider-val" id="val-x">0 mm</span></div>
+        <input type="range" id="slider-x" min="-180" max="180" value="0" step="1" />
+      </div>
+      <div class="slider-row">
+        <div class="slider-head"><span>Y Gantry Travel</span><span class="slider-val" id="val-y">0 mm</span></div>
+        <input type="range" id="slider-y" min="-145" max="185" value="0" step="1" />
+      </div>
+      <div class="slider-row" id="z-row" style="display:none;">
+        <div class="slider-head"><span>Z Spindle Plunge</span><span class="slider-val" id="val-z">0 mm</span></div>
+        <input type="range" id="slider-z" min="0" max="50" value="0" step="1" />
+      </div>
+      <div class="slider-row">
+        <div class="slider-head"><span>Toolhead Quick-Change Explode</span><span class="slider-val" id="val-exp">0 mm</span></div>
+        <input type="range" id="slider-exp" min="0" max="80" value="0" step="1" />
+      </div>
+      <div class="action-row">
+        <button class="btn-primary" id="btn-demo">Auto-Demo Pattern</button>
+      </div>
+    </div>
+
+    <div class="sec-title">Layer Visibility</div>
+    <div class="toggle-grid">
+      <label class="chk-pill"><input type="checkbox" id="chk-bed" checked /> Honeycomb Bed</label>
+      <label class="chk-pill"><input type="checkbox" id="chk-belts" checked /> CoreXY Belts</label>
+      <label class="chk-pill"><input type="checkbox" id="chk-elec" checked /> Electronics</label>
+      <label class="chk-pill"><input type="checkbox" id="chk-beam" checked /> Laser Beam</label>
+    </div>
+  </aside>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { STLLoader } from 'three/addons/loaders/STLLoader.js';
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 1, 5000);
+    camera.position.set(490, 440, 560);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    document.getElementById('viewport').appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.target.set(0, 75, 0);
+
+    scene.add(new THREE.AmbientLight(0xdbeafe, 0.85));
+    const keyLight = new THREE.DirectionalLight(0xffffff, 1.5);
+    keyLight.position.set(420, 680, 420);
+    scene.add(keyLight);
+    const fillLight = new THREE.DirectionalLight(0x38bdf8, 0.55);
+    fillLight.position.set(-450, 260, -350);
+    scene.add(fillLight);
+
+    // Coordinate root: OpenSCAD Z-up -> Three.js Y-up
+    const machineRoot = new THREE.Group();
+    machineRoot.rotation.x = -Math.PI / 2;
+    scene.add(machineRoot);
+
+    const gantryGroup = new THREE.Group();
+    const carriageGroup = new THREE.Group();
+    const toolPivotGroup = new THREE.Group();
+    const zCarriageGroup = new THREE.Group();
+
+    machineRoot.add(gantryGroup);
+    gantryGroup.add(carriageGroup);
+    carriageGroup.add(toolPivotGroup);
+
+    const mats = {
+      mdf:      new THREE.MeshStandardMaterial({ color: 0xb68652, roughness: 0.85, metalness: 0.05 }),
+      bed:      new THREE.MeshStandardMaterial({ color: 0x262b33, roughness: 0.55, metalness: 0.55 }),
+      alu:      new THREE.MeshStandardMaterial({ color: 0xc2c8d1, roughness: 0.35, metalness: 0.80 }),
+      rail:     new THREE.MeshStandardMaterial({ color: 0x3b424d, roughness: 0.35, metalness: 0.78 }),
+      petgOrg:  new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.42, metalness: 0.08 }),
+      petgCyan: new THREE.MeshStandardMaterial({ color: 0x0ea5e9, roughness: 0.42, metalness: 0.08 }),
+      motor:    new THREE.MeshStandardMaterial({ color: 0x242830, roughness: 0.45, metalness: 0.65 }),
+      elec:     new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.50, metalness: 0.25 }),
+      belts:    new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.55, metalness: 0.15 }),
+      laser:    new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.35, metalness: 0.60 }),
+      plotter:  new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.45, metalness: 0.20 }),
+      zframe:   new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.45, metalness: 0.30 }),
+      spindle:  new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.30, metalness: 0.82 }),
+    };
+
+    const partsList = [
+      { file: 'mdf_baseboard.stl',           mat: mats.mdf,      parent: machineRoot,     key: 'mdf' },
+      { file: 'honeycomb_bed.stl',           mat: mats.bed,      parent: machineRoot,     key: 'bed' },
+      { file: 'frame_extrusions_2040.stl',   mat: mats.alu,      parent: machineRoot,     key: 'alu' },
+      { file: 'frame_mgn12h_rails.stl',      mat: mats.rail,     parent: machineRoot,     key: 'rails' },
+      { file: 'frame_printed_corners.stl',   mat: mats.petgOrg,  parent: machineRoot,     key: 'corners' },
+      { file: 'frame_motors_pulleys.stl',    mat: mats.motor,    parent: machineRoot,     key: 'motors' },
+      { file: 'frame_electronics_box.stl',   mat: mats.elec,     parent: machineRoot,     key: 'elec' },
+      { file: 'belts_static_frame.stl',      mat: mats.belts,    parent: machineRoot,     key: 'belts' },
+      { file: 'gantry_y_beam_rail.stl',      mat: mats.alu,      parent: gantryGroup,     key: 'gantryBeam' },
+      { file: 'gantry_y_printed_joiners.stl',mat: mats.petgOrg,  parent: gantryGroup,     key: 'gantryJoiners' },
+      { file: 'carriage_x_universal.stl',    mat: mats.petgCyan, parent: carriageGroup,   key: 'carriage' },
+      { file: 'tool_laser_module.stl',       mat: mats.laser,    parent: toolPivotGroup,  key: 'toolLaser' },
+      { file: 'tool_pen_plotter.stl',        mat: mats.plotter,  parent: toolPivotGroup,  key: 'toolPlotter' },
+      { file: 'tool_z_axis_frame.stl',       mat: mats.zframe,   parent: toolPivotGroup,  key: 'toolZFrame' },
+      { file: 'tool_z_spindle_carriage.stl', mat: mats.spindle,  parent: zCarriageGroup,  key: 'toolZSpindle' },
+    ];
+    toolPivotGroup.add(zCarriageGroup);
+
+    // Simulated dynamic 450nm laser beam (local origin X=0, Y=-82, Z=23..78)
+    const beamGeo = new THREE.CylinderGeometry(1.1, 0.3, 55, 16);
+    beamGeo.rotateX(Math.PI / 2);
+    const beamMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.78 });
+    const laserBeamMesh = new THREE.Mesh(beamGeo, beamMat);
+    laserBeamMesh.position.set(0, -82, 50.5);
+    toolPivotGroup.add(laserBeamMesh);
+
+    const meshes = {};
+    const loader = new STLLoader();
+    let loaded = 0;
+
+    async function loadAll() {
+      await Promise.all(partsList.map(item => new Promise((resolve, reject) => {
+        loader.load(`models/${item.file}`, geo => {
+          geo.computeVertexNormals();
+          const m = new THREE.Mesh(geo, item.mat);
+          item.parent.add(m);
+          meshes[item.key] = m;
+          loaded++;
+          document.getElementById('loader-text').textContent =
+            `Loading Modular CoreXY CAD assembly (${loaded} / ${partsList.length})...`;
+          resolve();
+        }, undefined, reject);
+      })));
+      document.getElementById('loader').style.display = 'none';
+      applyState();
+    }
+
+    let activeMode = 'laser';
+    let demoRunning = false;
+    let demoPhase = 0;
+
+    const sX = document.getElementById('slider-x');
+    const sY = document.getElementById('slider-y');
+    const sZ = document.getElementById('slider-z');
+    const sExp = document.getElementById('slider-exp');
+
+    function applyState() {
+      const x = Number(sX.value);
+      const y = Number(sY.value);
+      const z = Number(sZ.value);
+      const exp = Number(sExp.value);
+
+      document.getElementById('val-x').textContent = `${x} mm`;
+      document.getElementById('val-y').textContent = `${y} mm`;
+      document.getElementById('val-z').textContent = `${z} mm`;
+      document.getElementById('val-exp').textContent = `${exp} mm`;
+
+      gantryGroup.position.y = y;
+      carriageGroup.position.x = x;
+      toolPivotGroup.position.y = -exp;
+      zCarriageGroup.position.z = -z;
+
+      if (meshes.toolLaser)    meshes.toolLaser.visible = (activeMode === 'laser');
+      if (meshes.toolPlotter)  meshes.toolPlotter.visible = (activeMode === 'plotter');
+      if (meshes.toolZFrame)   meshes.toolZFrame.visible = (activeMode === 'pcb_cnc');
+      if (meshes.toolZSpindle) meshes.toolZSpindle.visible = (activeMode === 'pcb_cnc');
+
+      if (meshes.bed)   meshes.bed.visible = document.getElementById('chk-bed').checked;
+      if (meshes.belts) meshes.belts.visible = document.getElementById('chk-belts').checked;
+      if (meshes.elec)  meshes.elec.visible = document.getElementById('chk-elec').checked;
+      laserBeamMesh.visible = (activeMode === 'laser') && document.getElementById('chk-beam').checked;
+    }
+
+    document.querySelectorAll('.preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeMode = btn.dataset.mode;
+        document.getElementById('z-row').style.display = (activeMode === 'pcb_cnc') ? 'block' : 'none';
+        applyState();
+      });
+    });
+
+    [sX, sY, sZ, sExp].forEach(el => el.addEventListener('input', () => {
+      demoRunning = false;
+      document.getElementById('btn-demo').classList.remove('running');
+      document.getElementById('btn-demo').textContent = 'Auto-Demo Pattern';
+      applyState();
+    }));
+
+    ['chk-bed', 'chk-belts', 'chk-elec', 'chk-beam'].forEach(id =>
+      document.getElementById(id).addEventListener('change', applyState)
+    );
+
+    document.getElementById('btn-demo').addEventListener('click', () => {
+      demoRunning = !demoRunning;
+      const btn = document.getElementById('btn-demo');
+      btn.classList.toggle('running', demoRunning);
+      btn.textContent = demoRunning ? 'Stop Auto-Demo' : 'Auto-Demo Pattern';
+    });
+
+    document.getElementById('reset-cam').addEventListener('click', () => {
+      camera.position.set(490, 440, 560);
+      controls.target.set(0, 75, 0);
+      controls.update();
+    });
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    function animate() {
+      requestAnimationFrame(animate);
+      if (demoRunning) {
+        demoPhase += 0.025;
+        sX.value = Math.round(135 * Math.sin(demoPhase));
+        sY.value = Math.round(-10 + 115 * Math.cos(demoPhase * 0.7));
+        if (activeMode === 'pcb_cnc') {
+          sZ.value = Math.round(18 + 14 * Math.sin(demoPhase * 2));
+        }
+        applyState();
+      }
+      controls.update();
+      renderer.render(scene, camera);
+    }
+
+    loadAll().catch(err => {
+      document.getElementById('loader-text').textContent = `Load error: ${err.message}`;
+    });
+    animate();
+  </script>
+</body>
+</html>
