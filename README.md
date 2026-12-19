@@ -1,4 +1,4 @@
-# Modular CoreXY Desktop Tool Machine — Από 2-Axis Laser Cutter σε 3-Axis PCB CNC
+# Modular CoreXY Desktop Tool Machine — 2-Axis Diode Laser to 3-Axis PCB CNC
 
 [![Interactive 3D Simulator](https://img.shields.io/badge/3D%20Simulator-Three.js%20Interactive-38bdf8?style=for-the-badge&logo=three.js&logoColor=white)](docs/index.html)
 [![OpenSCAD](https://img.shields.io/badge/CAD-OpenSCAD%20Parametric-f97316?style=for-the-badge)](cad/machine_showcase.scad)
@@ -8,188 +8,218 @@
 
 ![Modular CoreXY Desktop Tool Machine Showcase](media/renders/showcase_banner.png)
 
-> **Ζωντανός 3D Προσομοιωτής (Three.js — Orbit / Scroll / Live Belts):**
-> Όπως και στο project του τηλεσκοπίου, έχω φτιάξει έναν πλήρη **διαδραστικό 3D προσομοιωτή** ([`docs/index.html`](docs/index.html)) όπου περιστρέφεις το μηχάνημα σε 3D plane, αλλάζεις κεφαλές (Laser / Pen Plotter / 3-Axis PCB CNC), κινείς live τους άξονες `X / Y / Z`, βλέπεις τους δύο CoreXY ιμάντες & τα μοτέρ να γυρίζουν σε πραγματικό χρόνο και χαράζεις δοκιμαστικά ίχνη πάνω στο board.
-> - **Άνοιγμα με 1 κλικ στα Windows:** Διπλό κλικ στο [`launch_3d_viewer.bat`](launch_3d_viewer.bat) (ή `python scripts/serve_viewer.py`) — ανοίγει αυτόματα στον browser!
-> - **Άμεση προβολή 3D μέσα στο GitHub:** Κάνε κλικ στα έτοιμα [`stl/showcase/*.stl`](stl/showcase) παρακάτω για να τα γυρίσεις απευθείας στον ενσωματωμένο 3D viewer του GitHub.
+> **Interactive 3D Kinematics Simulator (`Three.js`):**
+> This repository includes a full browser-based **3D mechanical simulator** ([`docs/index.html`](docs/index.html)) supporting free orbit/zoom, live toolhead swapping (**Diode Laser**, **Pen/PCB Plotter**, and **3-Axis PCB CNC**), real-time CoreXY `X/Y/Z` kinematics with synchronized dual-plane belts and pulleys, exploded toolhead inspection, and simulated toolpath tracing.
+> - **Local launch (Windows):** Run [`launch_3d_viewer.bat`](launch_3d_viewer.bat) or `python scripts/serve_viewer.py` to open the interactive viewer in a browser.
+> - **Direct GitHub 3D preview:** Open any full-assembly file in [`stl/showcase/`](stl/showcase) to inspect the machine natively inside GitHub's 3D STL viewer.
 
 ---
 
-## Η Ιδέα & Το Πλάνο μας
+## Project Overview & Purpose
 
-Χρήστο, αυτό είναι το πλήρες σχέδιο για να χτίσεις **από το μηδέν** ένα δισδιάστατο **Modular Tool Machine** — ξεκινώντας με **Diode Laser Cutter / Engraver** (και ένα ακίνδυνο **Pen / PCB Marker Plotter** για δοκιμές), αλλά χτισμένο εξαρχής με την ακαμψία και την αρχιτεκτονική ώστε αργότερα να κουμπώσεις πάνω του έναν **3ο άξονα Z + ER11 Spindle** και να φτιάχνεις **δικές σου πλακέτες PCB**!
+The objective of this project is to design a **parametric, open-source, desktop Modular CoreXY Tool Machine** that can be fabricated using off-the-shelf linear hardware and a standard desktop FDM 3D printer (`220 × 220 mm` bed) with **zero metal cutting or machining**.
 
-Αντί να «θυσιάσεις» τον Ender 3 V2 σου ή να προσπαθήσεις να κόψεις και να τρυπήσεις αλουμίνια με το χέρι, το πλάνο βασίζεται σε τέσσερις έξυπνες επιλογές:
+The platform is engineered around a phased, interchangeable-toolhead architecture:
 
-1. **Μεγάλη βάση `600 × 600 × 18 mm` MDF:** Σου δίνει ένα βαρύ, απολύτως επίπεδο τραπέζι εργασίας. Όλες οι γωνίες και οι βάσεις των μοτέρ βιδώνουν κατευθείαν πάνω του, κρατώντας τη γεωμετρία «κλειδωμένη» χωρίς να γλιστράει.
-2. **Μηδέν κοπές αλουμινίου ή ραγών (Off-the-shelf):** Χρησιμοποιούμε **5× ολόιδια προφίλ `2040 V-Slot` των `500 mm`** και **3× ολόιδιες ράγες `MGN12H` των `450 mm`**. Τα παραγγέλνεις έτοιμα, τα βιδώνεις και έχεις καθαρή ωφέλιμη επιφάνεια **`360 × 330 mm`**.
-3. **Αξιοποιείς τα δικά σου 2× NEMA 17 μοτέρ σε Dual-Plane CoreXY:** Τα 2 μοτέρ μένουν **ακίνητα πίσω πάνω στο MDF** (μηδέν περιττό βάρος πάνω στον κινούμενο άξονα X!). Οι ιμάντες είναι **`10 mm` GT2 με υαλόνημα** (όχι οι λεπτοί 6 mm των απλών εκτυπωτών) σε δύο ξεχωριστά επίπεδα (`Z = 138 mm` και `Z = 120 mm`), ώστε να μην τέμνονται και να μην τρίβονται πουθενά.
-4. **Universal Quick-Change Κεφαλή (`45°` Dovetail + `GX16-4`):** Αλλάζεις κεφαλή σε λιγότερο από 1 λεπτό ξεσφίγγοντας τις βίδες της dovetail βάσης και βγάζοντας το 4-πινο αεροπορικό βύσμα `GX16-4`.
+- **Phase 1A — 2-Axis Diode Laser Cutter & Engraver:** `360 × 330 mm` working envelope over a fire-safe metal honeycomb bed, manual dovetail Z-focus slider, air-assist routing, and `5W–10W` optical `450 nm` diode laser support.
+- **Phase 1B — Pen & Etch-Resist PCB Plotter:** Spring-loaded marker mount enabling zero-hazard motion calibration, accuracy verification, and direct etch-resist PCB plotting.
+- **Phase 2 — 3-Axis PCB Isolation Milling CNC:** Bolt-on Z-axis actuator (`50 mm` travel, `T8` leadscrew, `Ø8 mm` linear rods, `LM8UU` bearings, `ER11` collet spindle, and copper-surface `Z-probe`) turning the same CoreXY base into a `360 × 290 × 50 mm` desktop PCB mill.
+
+### Core Architectural Principles
+
+1. **Rigid `600 × 600 × 18 mm` MDF Baseboard:** Provides a heavy, dead-flat reference plane. All four corner risers and both rear motor pedestals bolt directly into the baseboard to lock squareness and damp gantry vibration.
+2. **Zero-Cut Off-the-Shelf Motion Hardware:** Built exclusively around **5× identical `500 mm` `2040 V-Slot` aluminum extrusions** and **3× identical `450 mm` `MGN12H` linear rails**, eliminating manual metal cutting and drilling.
+3. **Dual-Plane `10 mm` GT2 CoreXY Kinematics:** Both `NEMA 17` XY steppers remain stationary at the rear of the frame (removing motor inertia from the moving X-gantry). Two fiberglass-reinforced **`10 mm` GT2 belts** operate on vertically separated planes (`Z = 138 mm` and `Z = 120 mm`), avoiding belt crossings, twists, and rub points while doubling stiffness over standard `6 mm` printer belts.
+4. **Universal Quick-Change Carriage (`45°` Dovetail + `GX16-4`):** Every toolhead shares a rigid `45°` dovetail interface, a `40 × 40 mm` M5 bolt pattern, and a 4-pin `GX16-4` aviation umbilical connector for sub-minute tool changes.
 
 ---
 
-## Αρχιτεκτονική Συστήματος & Roadmap (Φάση 1 → Φάση 2)
+## System Architecture & Phased Roadmap
 
 ```mermaid
 flowchart TB
-    BASE["Βάση: 600x600x18 mm MDF + 5x 500mm 2040 V-Slot + 3x 450mm MGN12H"] --> COREXY["Dual-Plane CoreXY: 2x NEMA 17 (Σταθερά πίσω) + 10 mm GT2 Belts"]
-    COREXY --> CAR["Universal X-Carriage (45° Dovetail + 40x40 M5 Grid + GX16-4 Plug)"]
+    BASE["Rigid Base: 600x600x18 mm MDF + 5x 500 mm 2040 V-Slot + 3x 450 mm MGN12H Rails"] --> COREXY["Dual-Plane CoreXY: 2x Stationary Rear NEMA 17 + 10 mm GT2 Belts (Z=138 / Z=120 mm)"]
+    COREXY --> CAR["Universal X-Carriage: 45° Dovetail + 40x40 mm M5 Grid + GX16-4 Umbilical"]
     CAR --> T1["Phase 1A: 5W/10W Diode Laser (Manual Z-Focus + Air Assist + 400x400 Honeycomb)"]
-    CAR --> T2["Phase 1B: Spring Pen / PCB Marker Plotter (Ακίνδυνο calibration & resist PCB!)"]
-    CAR --> T3["Phase 2: 3-Axis Z-Actuator (3rd NEMA 17 + T8 + ER11 Spindle + Copper Z-Probe)"]
-    T1 --> CTRL["Εγκέφαλος: MKS DLC32 v2.1 (ESP32 FluidNC) Ή STM32F446/F411 (grblHAL)"]
+    CAR --> T2["Phase 1B: Spring Pen / Etch-Resist PCB Plotter (Zero-Hazard Calibration & Plotting)"]
+    CAR --> T3["Phase 2: 3-Axis Z-Actuator (3rd NEMA 17 + T8 Leadscrew + ER11 Spindle + Z-Probe)"]
+    T1 --> CTRL["Motion Controller: MKS DLC32 v2.1 (ESP32 FluidNC) OR STM32F446/F411 (grblHAL)"]
+    T2 --> CTRL
     T3 --> CTRL
 ```
 
 ---
 
-## 3D Showcase, Renders & Διαδραστικά Μοντέλα
+## Full 3D Showcase, Renders & Interactive Models
 
-Όλα τα 3D εξαρτήματα έχουν σχεδιαστεί παραμετρικά σε OpenSCAD ([`cad/params.scad`](cad/params.scad), [`cad/printed_parts.scad`](cad/printed_parts.scad), [`cad/machine_showcase.scad`](cad/machine_showcase.scad)) — κάθε εκτυπώσιμο κομμάτι χωράει άνετα στο κρεβάτι του **Ender 3 V2 (`≤ 180 mm`)**.
+Every structural component is modeled parametrically in OpenSCAD ([`cad/params.scad`](cad/params.scad), [`cad/printed_parts.scad`](cad/printed_parts.scad), [`cad/machine_showcase.scad`](cad/machine_showcase.scad)) with all 17 printable parts constrained to **`≤ 180 mm`** for single-plate printing on an Ender 3 V2 or comparable `220 × 220 mm` FDM printer.
 
-| Phase 1: CoreXY Diode Laser (`360 × 330 mm`) | Phase 1: Safe Pen & PCB Marker Plotter |
+| Phase 1A: CoreXY Diode Laser (`360 × 330 mm`) | Phase 1B: Pen & PCB Marker Plotter |
 | :---: | :---: |
 | ![Phase 1 Diode Laser](media/renders/hero_laser_iso.png) | ![Phase 1 Pen Plotter](media/renders/hero_plotter_iso.png) |
 
-| Phase 2: 3-Axis PCB Isolation CNC (`360 × 290 × 50 mm`) | Dual-Plane CoreXY Rear Motors (`Z=138 / Z=120 mm`) |
+| Phase 2: 3-Axis PCB Isolation CNC (`360 × 290 × 50 mm`) | Dual-Plane Rear CoreXY Motor Pedestals (`Z=138 / Z=120 mm`) |
 | :---: | :---: |
 | ![Phase 2 3-Axis PCB CNC](media/renders/hero_pcb_cnc_3axis_iso.png) | ![Rear CoreXY Motors](media/renders/detail_corexy_rear_motors.png) |
 
-| Quick-Change Dovetail X-Carriage Close-Up | Κάτοψη Διπλού Επιπέδου Ιμάντων |
+| Quick-Change `45°` Dovetail X-Carriage | Dual-Plane Belt Routing Top Overview |
 | :---: | :---: |
 | ![Quick-Change Toolhead](media/renders/detail_modular_toolhead_closeup.png) | ![Top Belt Overview](media/renders/overview_top_belts.png) |
 
-### Άμεση 3D Προβολή μέσα από το GitHub (`.stl`)
-Κάνε κλικ σε οποιοδήποτε αρχείο παρακάτω για να το δεις σε 3D κατευθείαν στον browser του GitHub:
-- [`stl/showcase/corexy_machine_laser.stl`](stl/showcase/corexy_machine_laser.stl) — Πλήρες σύστημα σε διάταξη **Diode Laser Cutter**
-- [`stl/showcase/corexy_machine_pen_plotter.stl`](stl/showcase/corexy_machine_pen_plotter.stl) — Πλήρες σύστημα σε διάταξη **Pen / PCB Plotter**
-- [`stl/showcase/corexy_machine_3axis_pcb_cnc.stl`](stl/showcase/corexy_machine_3axis_pcb_cnc.stl) — Πλήρες σύστημα αναβαθμισμένο σε **3-Axis PCB CNC**
+### Interactive GitHub 3D Previews (`.stl`)
+Click any full-assembly STL below to inspect it directly in GitHub's native 3D viewer:
+- [`stl/showcase/corexy_machine_laser.stl`](stl/showcase/corexy_machine_laser.stl) — Complete assembly configured for **Diode Laser Cutting/Engraving**
+- [`stl/showcase/corexy_machine_pen_plotter.stl`](stl/showcase/corexy_machine_pen_plotter.stl) — Complete assembly configured for **Pen / Etch-Resist PCB Plotting**
+- [`stl/showcase/corexy_machine_3axis_pcb_cnc.stl`](stl/showcase/corexy_machine_3axis_pcb_cnc.stl) — Complete assembly upgraded to **3-Axis PCB Isolation CNC**
 
 ---
 
-## Μηχανική Σχεδίαση: Γιατί Dual-Plane CoreXY & `10 mm` GT2;
+## Mechanical Design: Dual-Plane CoreXY & `10 mm` GT2 Tradeoffs
 
-Μου είπες *"θα είναι belt driven, εκτός αν έχεις να προτείνεις κάτι καλύτερο"*. Εδώ είναι η ειλικρινής μηχανική σύγκριση:
+Selecting the motion topology for a dual-purpose laser/CNC desktop machine balances high-speed raster agility against cutting stiffness:
 
-| Κριτήριο | **CoreXY + `10 mm` GT2 + `MGN12H`** *(Η Επιλογή μας)* | Κλασικό Cartesian (V-Wheels) | Full Leadscrew CNC (Βίδες SFU/T8) |
+| Criterion | **CoreXY + `10 mm` GT2 + `MGN12H`** *(Selected)* | Cartesian (V-Wheels) | Full Leadscrew CNC (`SFU` / `T8`) |
 | :--- | :--- | :--- | :--- |
-| **Ταχύτητα Laser / Engraving** | **Άριστη (`9000 mm/min`)** | Μέτρια (βαρύ X-μοτέρ) | Αργή (`1500 mm/min`) |
-| **Ακαμψία & Racking** | **Πολύ υψηλή** (οδηγούνται και οι 2 πλευρές Y μαζί) | Κίνδυνος στραβώματος με 1 Y-μοτέρ | Κορυφαία |
-| **Ελαφρύ PCB Milling (Χαλκός `0.05 mm`)** | **Επαρκής** (χάρη σε `MGN12H` + φαρδύ `10 mm` GT2) | Ανεπαρκής | Ιδανική |
-| **Βαριά κοπή αλουμινίου / σκληρού ξύλου** | **Όχι** (οι ιμάντες ελαστικοποιούνται σε μεγάλα φορτία) | Όχι | Ναι |
-| **Χρήση των 2× NEMA 17 σου** | **Ναι (100%)** | Θέλει συχνά 3 μοτέρ XY | Θέλει 3–4 μεγάλα μοτέρ |
+| **Laser Engraving Speed** | **High (`9,000 mm/min`, low moving mass)** | Moderate (moving X motor mass) | Low (`~1,500 mm/min`) |
+| **Gantry Squareness / Anti-Racking** | **High** (coupled dual-rail Y drive) | Prone to racking on single Y motor | Very High |
+| **Light PCB Copper Milling (`0.05 mm` depth)** | **Capable** (`MGN12H` rigidity + `10 mm` GT2) | Insufficient stiffness | Optimal |
+| **Heavy Aluminum / Hardwood Routing** | **Not targeted** (belt compliance under heavy loads) | Not targeted | Capable |
+| **XY Stepper Count** | **2× NEMA 17 (stationary rear)** | 2–3× NEMA 17 (moving X motor) | 3–4× NEMA 17/23 |
 
 ![Dual-Plane CoreXY Belt Routing Blueprint](media/diagrams/corexy_belt_routing_diagram.png)
 
-> **Συμπέρασμα:** Για **Laser Cutter + Pen Plotter + μελλοντικό PCB isolation milling**, το **Dual-Plane CoreXY με 10 mm ιμάντα και MGN12H ράγες** είναι το sweet spot σε κόστος, ταχύτητα και αξιοποίηση των υλικών σου.
+> **Design Scope:** The `10 mm` GT2 Dual-Plane CoreXY + `MGN12H` architecture is optimized for **high-speed diode laser processing, precision plotting, and shallow copper-clad PCB isolation milling (`0.05–0.08 mm` cut depth)** — not heavy metal or deep hardwood routing.
 
 ---
 
-## Εγκέφαλος (Controller): MKS DLC32 (ESP32) vs STM32 (`grblHAL`)
+## Controller & Firmware Architecture
 
-Ρώτησες αν μπορείς να πάρεις ένα **STM** για εγκέφαλο. **Ναι, γίνεται άνετα** — και έχω βάλει ολόκληρο schematic + pinout στο repo ([`firmware/grblhal_stm32/README.md`](firmware/grblhal_stm32/README.md)). Παρ' όλα αυτά, δες τις διαφορές για να διαλέξεις συνειδητά:
+The electronics bay accommodates two complete, documented 32-bit motion-control paths — both compatible with **LightBurn**, **LaserGRBL**, **Candle**, and **bCNC**:
 
-| Χαρακτηριστικό | **Επιλογή Α: `MKS DLC32 v2.1` (ESP32 + FluidNC)** *(Προτείνεται)* | **Επιλογή Β: `STM32F446RE Nucleo` / `F411 Black Pill` + `grblHAL`** |
+| Feature | **Option A: `MKS DLC32 v2.1` (ESP32 + FluidNC)** *(Primary)* | **Option B: `STM32F446RE` / `F411` (`grblHAL`)** *(Alternative)* |
 | :--- | :--- | :--- |
-| **Δυσκολία Σύνδεσης** | **Plug-and-Play:** Έχει έτοιμο `24V→5V` regulator, έτοιμες 3 θέσεις drivers & native `5V` Laser PWM. | **DIY Ηλεκτρονικά:** Χρειάζεται modded CNC Shield v3 (`3.3V` VDD) + εξωτερικό `24V→5V` buck + **Level Shifter `3.3V→5V` για το laser**. |
-| **Firmware / Ρύθμιση** | Απλό αρχείο YAML ([`config_phase1_corexy_laser.yaml`](firmware/fluidnc/config_phase1_corexy_laser.yaml)) + Wi-Fi WebUI. | Flash `.bin` μέσω [grblHAL Web Builder](https://svn.io-engineering.com:8443/) + εντολές `$$`. |
-| **Software PC** | LightBurn, LaserGRBL, Candle, bCNC | LightBurn, LaserGRBL, Candle, bCNC |
-| **Γιατί να το διαλέξεις** | Για να τρέξει η μηχανή το ίδιο απόγευμα χωρίς να ψάχνεις ηλεκτρονικά bugs. | Αν θέλεις να εξασκηθείς σε STM32 ή να προσθέσεις δικό σου OLED DRO / encoders / custom IO. |
+| **Hardware Integration** | Integrated `24V → 5V` regulator, 3× TMC2209 sockets, and native `5V` TTL Laser PWM | `Nucleo-64` / `Black Pill` + `3.3V`-modded CNC Shield v3 + external `24V → 5V` buck + `3.3V → 5V` PWM level shifter |
+| **Configuration** | Human-readable YAML ([Phase 1 Laser](firmware/fluidnc/config_phase1_corexy_laser.yaml) / [Phase 2 CNC](firmware/fluidnc/config_phase2_corexy_pcb_cnc.yaml)) + Wi-Fi WebUI | Bare-metal `.bin` via [grblHAL Web Builder](https://svn.io-engineering.com:8443/) + standard `$$` parameters ([STM32 Guide](firmware/grblhal_stm32/README.md)) |
+| **Step Rate & Control** | Smooth 32-bit CoreXY kinematics with native Wi-Fi job upload | Deterministic 100+ kHz bare-metal ARM Cortex-M4 with extensible custom I/O |
 
-| Wiring Επιλογή Α: MKS DLC32 v2.1 (ESP32 + FluidNC) | Wiring Επιλογή Β: STM32F446RE / F411 (`grblHAL`) |
+| Option A: MKS DLC32 v2.1 (ESP32 + FluidNC) | Option B: STM32F446RE / F411 (`grblHAL`) |
 | :---: | :---: |
 | ![MKS DLC32 Wiring](media/diagrams/wiring_schematic_mks_dlc32.png) | ![STM32 grblHAL Wiring](media/diagrams/wiring_schematic_stm32_grblhal.png) |
 
 ---
 
-## Πλήρες Part List (BOM) & Προϋπολογισμός
+## Bill of Materials (BOM) & Cost Breakdown
 
-*(Αναλυτικές προδιαγραφές & εναλλακτικές στο [`docs/BOM.md`](docs/BOM.md))*
+*(Full itemized part specifications, quantities, and alternatives are documented in [`docs/BOM.md`](docs/BOM.md).)*
 
-### Τι έχεις ήδη
-- **2× NEMA 17 Stepper Motors** (1.8°, άξονας `Ø5 mm`, μήκος σώματος `40–48 mm`)
-- **1× Ender 3 V2 3D Printer** (τυπώνει και τα 17 δομικά κομμάτια)
-
-### Φάση 1 — Μηχανικά & Πλαίσιο (~€115 – €145)
-| Ποσ. | Υλικό | Ακριβής Προδιαγραφή | Εκτ. Κόστος |
+### Phase 1 — Structural Frame & CoreXY Motion (`~€115 – €145`)
+| Qty | Component | Specification | Est. Cost |
 | :---: | :--- | :--- | :---: |
-| **1** | **Πλάκα MDF** | **`600 × 600 × 18 mm`** + 4 λαστιχένια ποδαράκια | €15 |
-| **5** | **Προφίλ 2040 V-Slot** | **`500 mm`** μήκος (όλα ίδια — **0 κοπές**) | €35 |
-| **3** | **Ράγες MGN12H + Βαγονάκια** | **`450 mm`** μήκος (όλες ίδιες — **0 κοπές**) | €42 |
-| **6 m** | **Ιμάντας GT2 `10 mm`** | Με υαλόνημα (**10 mm φάρδος**, όχι 6 mm!) | €13 |
-| **2 + 12** | **Τροχαλίες 20T (5 mm bore)** | `2×` Drive + `8×` Toothed Idlers + `4×` Smooth Idlers (`10 mm` φάρδος) | €23 |
-| **Σετ** | **Βίδες, T-Nuts & Drag Chain** | M3×8/10, M5×10/25/30, M3/M5 T-nuts, ξυλόβιδες 4.5×25, drag chain `10×20` | €21 |
+| **1** | **MDF Baseboard** | `600 × 600 × 18 mm` + 4× vibration-damping rubber feet | €15 |
+| **5** | **2040 V-Slot Extrusions** | `500 mm` length (all identical — zero cutting required) | €35 |
+| **3** | **MGN12H Linear Rails** | `450 mm` length with long MGN12H carriage blocks | €42 |
+| **6 m** | **GT2 Timing Belt (`10 mm`)** | Fiberglass-reinforced `10 mm` width (high-stiffness CoreXY) | €13 |
+| **2 + 12** | **20T GT2 Pulleys (`5 mm` bore)** | `2×` Drive + `8×` Toothed Idlers + `4×` Smooth Idlers (`10 mm` width) | €23 |
+| **2** | **NEMA 17 Stepper Motors** | `1.8°`, `Ø5 mm` shaft (`40–48 mm` body, stationary rear XY) | €22 |
+| **Set** | **Fasteners & Drag Chain** | M3/M5 SHCS, 20-series T-nuts, `4.5 × 25 mm` wood screws, `10 × 20 mm` drag chain | €21 |
 
-### Φάση 1 — Ηλεκτρονικά, Laser & Υποχρεωτική Ασφάλεια (~€165 – €240)
-| Ποσ. | Υλικό | Σημείωση | Εκτ. Κόστος |
+### Phase 1 — Electronics, Laser Head & Safety (`~€165 – €240`)
+| Qty | Component | Specification | Est. Cost |
 | :---: | :--- | :--- | :---: |
-| **1** | **MKS DLC32 v2.1 + 3× TMC2209** | *(Ή STM32F446RE Nucleo + CNC Shield v3 modded + 3× TMC2209)* | €34 |
-| **1** | **Τροφοδοτικό 24V 10A (240W)** | + Latching **E-Stop Mushroom Switch (NC)** + `3×` Endstops `KW12-3` + `GX16-4` plug | €35 |
-| **1** | **5W ή 10W Diode Laser Module** | `24V` προτιμητέο (40×40 ή 33×33 mm σώμα + ενσωματωμένο air-assist nozzle) | €85–135 |
-| **1** | **Honeycomb Bed `400 × 400 × 20 mm`** | Μεταλλικό κρεβάτι + αλουμινένια πλάκα βάσης (**προστατεύει το MDF από φωτιά!**) | €28 |
-| **1** | **Γυαλιά Laser OD6+ @ 450 nm** | **Πιστοποιημένα OD6+** (ΟΧΙ τα φθηνά πλαστικά του κιτ!) + αντλία Air Assist | €43 |
+| **1** | **Controller + 3× TMC2209** | `MKS DLC32 v2.1` (ESP32) *or* `STM32F446RE Nucleo` + modded CNC Shield v3 | €34 |
+| **1** | **Power, E-Stop & Switches** | `24V 10A` (240W) PSU + Latching `NC` E-Stop + `3× KW12-3` NC limits + `GX16-4` | €35 |
+| **1** | **5W or 10W Diode Laser** | `450 nm` module (`24V` preferred, `40×40` / `33×33 mm` body + air-assist nozzle) | €85–€135 |
+| **1** | **Metal Honeycomb Bed** | `400 × 400 × 20 mm` steel/aluminum honeycomb + solid bottom reflector plate | €28 |
+| **1** | **Safety Goggles & Air Assist** | Certified **OD6+ @ 190–540 nm** laser safety glasses + `≥ 30 L/min` air pump | €43 |
 
-### Φάση 2 — Μελλοντικό Upgrade σε 3-Axis PCB CNC (~€70 – €90)
-- **3ο NEMA 17 μοτέρ**, **`T8×2` ή `T8×8` βίδα (`150 mm`)** + anti-backlash nut, **2× λείοι άξονες `Ø8 × 150 mm`** + **2× `LM8UU`**, `608ZZ` ρουλεμάν, **775 / 300W ER11 Spindle (`Ø44 mm`)**, carbide V-bits (`20°/30° 0.1 mm`) & **Z-Probe κροκοδειλάκι**.
-
----
-
-## Εργαλεία & Πού Χρειάζεται ο 3D Printer σου (Ender 3 V2)
-
-*(Πλήρης πίνακας & slicer checklist στο [`docs/TOOLS_AND_PRINTING.md`](docs/TOOLS_AND_PRINTING.md))*
-
-- **Εργαλεία που θα χρειαστείς:** Σετ Άλεν (`2.0–4.0 mm`), δραπανοκατσάβιδο + τρυπάνια ξύλου `3/5 mm`, γωνιά μαραγκού & μέτρο (για διαγώνιους πλαισίου `≤ 0.5 mm`), παχύμετρο, **πολύμετρο** (πηνία μοτέρ & ρύθμιση `Vref`), απογυμνωτής/πρέσα ακροδεκτών JST, κολλητήρι (για το `GX16-4`), γράσο PTFE (για τα `MGN12H`).
-- **Τι τυπώνει ο Ender 3 V2:** Και τα **17 STL** στον φάκελο [`stl/printed_parts/`](stl/printed_parts) (`~800 g` νήμα σύνολο, όλα `≤ 180 mm`!):
-  - **Υλικό:** **PETG** για τις βάσεις μοτέρ (`06`, `07`) & τις βάσεις laser/Z (`11`, `12`, `14`, `15`) γιατί τα μοτέρ φτάνουν `55–65°C` και μαλακώνουν το απλό PLA. Τα υπόλοιπα τυπώνονται είτε σε PETG είτε σε PLA+.
-  - **Slicer Settings:** `0.20 mm` layer height, **`4–5 walls`** (τα τοιχώματα δίνουν ακαμψία!), **`35–45%` Gyroid infill**.
+### Phase 2 — 3-Axis PCB Isolation Milling Add-On (`+€70 – €90`)
+- **3rd NEMA 17 stepper**, **`T8` leadscrew (`150 mm`) + anti-backlash nut**, **2× `Ø8 × 150 mm` linear rods + `2× LM8UU`**, `608ZZ` thrust bearing, **`775` / `300W` ER11 collet spindle (`Ø44 mm`)**, carbide V-bits (`20°/30° 0.1 mm`), and **copper Z-probe clip**.
 
 ---
 
-## Καλωδίωση & Προστασία Ηλεκτρονικών (Σύνοψη)
+## 3D-Printed Parts & Fabrication Specs
 
-*(Αναλυτικά pinouts & βήματα στο [`docs/WIRING.md`](docs/WIRING.md))*
+*(Complete 17-part print table and workshop tool list: [`docs/TOOLS_AND_PRINTING.md`](docs/TOOLS_AND_PRINTING.md).)*
 
-1. **Εντοπισμός πηνίων NEMA 17:** Βραχυκύκλωσε ανά δύο τα 4 καλώδια του μοτέρ (εκτός ρεύματος) και γύρνα τον άξονα με το χέρι — όταν «κλωτσάει» μαγνητικά, βρήκες το ζευγάρι (`1A/1B`).
-2. **ΧΡΥΣΟΣ ΚΑΝΟΝΑΣ:** **Ποτέ** μην βγάζεις ή βάζεις φις μοτέρ με ανοιχτό το `24V` — καίγεται αμέσως ο `TMC2209`.
-3. **Ρύθμιση `Vref` στους TMC2209:** Για `~0.9 A RMS` (δροσερά μοτέρ, ασφαλή για PETG), ρύθμισε το ποτενσιόμετρο στα **`0.85 V – 0.95 V`**.
-4. **Quick-Change `GX16-4` Βύσμα Κεφαλής:** `Pin 1: +24V (ή +12V μέσω Buck)`, `Pin 2: GND`, `Pin 3: TTL PWM (5V)`, `Pin 4: Z-Probe (Phase 2 PCB)` + ξεχωριστό 4-πινο JST για το 3ο μοτέρ Z.
-5. **Normally Closed (NC) Endstops & E-Stop:** Όλα τα τερματικά καλωδιώνονται `COM + NC` (fail-safe: αν κοπεί καλώδιο, σταματάει μόνο του), και το E-Stop κόβει την παροχή `+24V` ακαριαία.
+- **Printable Envelope:** All 17 structural STL parts in [`stl/printed_parts/`](stl/printed_parts) fit comfortably within `180 × 180 mm` (`~800 g` total filament).
+- **Recommended Materials:** **PETG** for motor pedestals (`06`, `07`) and toolhead/Z mounts (`11`, `12`, `14`, `15`) to resist continuous `55–65°C` thermal creep; **PETG or PLA+** for corner risers, tensioner sleds, endstop brackets, and enclosure.
+- **Slicer Profile (`0.4 mm` nozzle):** `0.20 mm` layer height, **`4–5` perimeters** (`1.6–2.0 mm` structural wall thickness), **`35–45%` Gyroid infill** (`50%` on the universal X-carriage and Z-axis frame).
 
 ---
 
-## Πλάνο Κατασκευής Βήμα-Βήμα
+## Assembly, Wiring & Calibration Overview
 
-*(Πλήρης οδηγός συναρμολόγησης & PCB auto-leveling στο [`docs/ASSEMBLY_AND_CALIBRATION.md`](docs/ASSEMBLY_AND_CALIBRATION.md))*
+Full step-by-step mechanical, electrical, and calibration procedures are provided in dedicated technical guides:
 
-1. **Προετοιμασία MDF & Πλαίσιο:** Βάλε τα λαστιχένια ποδαράκια, βίδωσε χαλαρά τα `4× 500 mm` `2040` στα corner risers, μέτρα τις **δύο διαγωνίους** μέχρι διαφορά `≤ 0.5 mm` και σφίξε πάνω στο MDF.
-2. **Ράγες `MGN12H`:** Μην βγάλεις ποτέ το βαγονάκι από τη ράγα χωρίς το πλαστικό οδηγό! Λίπανε με PTFE, βίδωσε χαλαρά, πέρασε το gantry 2–3 φορές να ευθυγραμμιστεί μόνο του και σφίξε.
-3. **CoreXY Ιμάντες:** Πέρασε τους 2 ιμάντες (`Z=138` & `Z=120`) και τέντωσε **ισόποσα** από τους εμπρός εντατήρες ώστε το X-gantry να κάθεται απολύτως κάθετα στις ράγες Y.
-4. **Dry-Run με Pen Plotter (Χωρίς Laser!):** Φόρτωσε το Firmware, δοκίμασε `+X/-X/+Y/-Y` και τρέξε ένα τετράγωνο `100 × 100 mm` με μαρκαδόρο πάνω σε χαρτί για να μετρήσεις ακρίβεια με παχύμετρο.
-5. **Laser Cutting / Engraving:** Κούμπωσε το Laser module + honeycomb bed, φόρα **OD6+ γυαλιά**, ρύθμισε εστίαση με το manual dovetail slider και τρέξε από LightBurn / LaserGRBL.
-6. **Μελλοντικά — Phase 2 PCB Milling:** Κούμπωσε τον Z-άξονα, φτιάξε Gerber → G-code (`0.05 mm` βάθος) στο **FlatCAM** και τρέξε **Height-Map Auto-Leveling** στο **Candle** με το Z-probe κροκοδειλάκι πάνω στον χαλκό.
+- **Wiring & Electronics ([`docs/WIRING.md`](docs/WIRING.md)):** `24V` bus + `NC` E-stop cutoff, NEMA 17 coil identification, TMC2209 `Vref` tuning (`0.85–0.95 V` for `~0.9 A RMS`), fail-safe `NC` limit switch wiring, and unified `GX16-4` toolhead pinout (`+V`, `GND`, `TTL PWM`, `Z-Probe`).
+- **Assembly & Calibration ([`docs/ASSEMBLY_AND_CALIBRATION.md`](docs/ASSEMBLY_AND_CALIBRATION.md)):** Diagonal squaring of the `2040` frame (`≤ 0.5 mm` delta), `MGN12H` PTFE lubrication and self-alignment, equal-tension CoreXY belt balancing, zero-hazard Pen Plotter `100 × 100 mm` calibration run, and Phase 2 FlatCAM + `G38.2` height-map auto-leveling for copper PCBs.
 
 ---
 
-## Ευκολίες vs Δυσκολίες (Ειλικρινής Αποτίμηση)
-
-| Τι είναι Εύκολο | Τι Θέλει Προσοχή (Δυσκολίες) |
-| :--- | :--- |
-| **Κόψιμο/Συναρμολόγηση Πλαισίου:** 0 κοπές αλουμινίου, όλα βιδώνουν έτοιμα πάνω στο MDF. | **Ίση Τάση στους 2 Ιμάντες CoreXY:** Αν ο ένας είναι πιο χαλαρός, τα τετράγωνα βγαίνουν ελαφρώς ρόμβοι. |
-| **Εναλλαγή Κεφαλών:** Ίδιο dovetail + 4× M5 + `GX16-4` για Laser, Plotter και CNC. | **Φροντίδα `MGN12H`:** Αν πέσουν οι μπίλιες από το βαγονάκι, η επανατοποθέτηση θέλει υπομονή. |
-| **Συνδεσμολογία MKS DLC32:** Έτοιμα φις, εύκολο YAML, Wi-Fi upload. | **Ακρίβεια Z στο PCB Milling:** Χωρίς Z-probe height-map, οι διακυμάνσεις πάχους της πλακέτας αφήνουν άκοπο χαλκό. |
-
----
-
-## Υποχρεωτικά Μέτρα Ασφαλείας
+## Mandatory Safety Requirements
 
 > [!CAUTION]
-> **Κίνδυνος Τύφλωσης (Class 4 450 nm Laser) & Πυρκαγιάς σε MDF!**
-> - **ΠΑΝΤΑ** πιστοποιημένα γυαλιά **OD6+ @ 190–540 nm** (ποτέ τα απλά πλαστικά των κιτ).
-> - **ΠΟΤΕ** laser κατευθείαν πάνω σε γυμνό MDF — **υποχρεωτικά** μεταλλικό `400 × 400 mm` honeycomb bed + μεταλλικό φύλλο προστασίας από κάτω, και **ποτέ** χωρίς επίβλεψη.
+> **Class 4 Laser Hazard (`450 nm`) & Fire Risk**
+> - **Always** wear certified **OD6+ @ 190–540 nm** laser safety goggles whenever the diode laser is powered.
+> - **Never** operate the laser directly over bare MDF — a metal `400 × 400 mm` honeycomb bed with an underlying aluminum/steel reflector sheet is mandatory, and the machine must never run unattended.
 
 > [!WARNING]
-> **Τοξικά Αέρια & Σκόνη!**
-> - **ΑΠΑΓΟΡΕΥΕΤΑΙ** η κοπή **PVC / βινυλίου / δερματίνης / πολυκαρβονικού / FR4 PCB** με laser (παράγουν υδροχλωρικό οξύ & κυανιούχες αναθυμιάσεις που καταστρέφουν πνεύμονες και οξειδώνουν τις ατσάλινες ράγες!).
-> - Για **πλακέτες PCB**, χρησιμοποίησε είτε **Phase 1 Pen Plotter** (μαρκαδόρος etch-resist + αποχάλκωση) είτε **Phase 2 Milling** (με ηλεκτρική σκούπα ή σταγόνα λαδιού/σαπουνόνερου για να μη σηκώνεται σκόνη υαλοβάμβακα FR4).
+> **Hazardous Materials & Dust Control**
+> - **Never laser-cut PVC, vinyl, faux leather, polycarbonate, or FR4 fiberglass PCBs** — they release corrosive hydrochloric acid (`HCl`) and toxic cyanide fumes that endanger health and destroy steel linear rails.
+> - Produce PCBs exclusively via **Phase 1 etch-resist marker plotting** or **Phase 2 mechanical isolation milling** with active dust extraction or wet-milling dust suppression.
 
-Δες αναλυτικά το [`docs/SAFETY.md`](docs/SAFETY.md) πριν την πρώτη δοκιμή.
+Review the complete safety reference in [`docs/SAFETY.md`](docs/SAFETY.md) prior to commissioning.
+
+---
+
+## Rebuilding CAD Models & Visual Assets
+
+All dimensions are centrally controlled in [`cad/params.scad`](cad/params.scad). To regenerate the printable STLs, full-machine showcase STLs, Three.js viewer sub-meshes, and rendered documentation figures:
+
+```bash
+python scripts/build_assets.py       # Rebuilds all OpenSCAD STLs & showcase renders
+python scripts/generate_diagrams.py  # Rebuilds CoreXY belt & wiring schematics
+python scripts/serve_viewer.py       # Serves the interactive Three.js simulator locally
+```
+
+---
+
+## Repository Structure
+
+```text
+modular-xy-tool-machine/
+├── cad/
+│   ├── params.scad                     # Single-source parametric machine dimensions
+│   ├── printed_parts.scad              # All 17 Ender 3 V2 printable structural parts
+│   └── machine_showcase.scad           # Complete machine assemblies (Laser / Plotter / CNC)
+├── stl/
+│   ├── printed_parts/                  # 17 print-ready structural STLs (<= 180 mm)
+│   └── showcase/                       # Full-machine STLs for direct 3D preview
+├── docs/
+│   ├── index.html                      # Interactive Three.js CoreXY 3D simulator
+│   ├── models/                         # Modular PBR STL meshes for the 3D simulator
+│   ├── BOM.md                          # Complete itemized Bill of Materials
+│   ├── WIRING.md                       # Power, TMC2209 Vref, GX16-4 & STM32 schematics
+│   ├── ASSEMBLY_AND_CALIBRATION.md     # Mechanical build, CoreXY tension & PCB height-map guide
+│   ├── TOOLS_AND_PRINTING.md           # Workshop tools & 17-part FDM print checklist
+│   └── SAFETY.md                       # Class 4 laser, fire & FR4 dust safety protocol
+├── firmware/
+│   ├── fluidnc/                        # Phase 1 Laser & Phase 2 PCB CNC YAML configs
+│   └── grblhal_stm32/                  # STM32F446RE / F411 pinout & grblHAL setup
+├── media/
+│   ├── renders/                        # High-resolution CAD renders & hero showcase banner
+│   └── diagrams/                       # Dual-plane CoreXY belt & controller wiring schematics
+├── scripts/
+│   ├── build_assets.py                 # Automated OpenSCAD STL & render pipeline
+│   ├── generate_diagrams.py            # Programmatic schematic & belt-routing generator
+│   └── serve_viewer.py                 # Local HTTP server for the 3D simulator
+├── launch_3d_viewer.bat
+├── LICENSE
+└── README.md
+```
+
+---
+
+## License
+
+Released under the [MIT License](LICENSE).

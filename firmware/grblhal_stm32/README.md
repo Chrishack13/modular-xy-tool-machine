@@ -1,6 +1,6 @@
 # STM32 Alternative Controller Guide — `grblHAL` on STM32F446RE / STM32F411CE
 
-If you already have an **STM32F446RE Nucleo-64** or **STM32F411CE "Black Pill"** (or prefer building with an STM32 ecosystem), you can run **`grblHAL`** — a modern 32-bit, bare-metal, ultra-deterministic port of Grbl with native **CoreXY kinematics**, **Laser Mode (`$32=1`)**, **Z-Probing (`G38.2`)**, and **100+ kHz step rates**.
+For builds targeting the STM32 ecosystem (**STM32F446RE Nucleo-64** or **STM32F411CE "Black Pill"**), this machine supports **`grblHAL`** — a 32-bit, bare-metal, deterministic port of Grbl with native **CoreXY kinematics**, **Laser Mode (`$32=1`)**, **Z-Probing (`G38.2`)**, and **100+ kHz step rates**.
 
 ---
 

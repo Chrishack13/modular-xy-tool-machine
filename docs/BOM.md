@@ -1,15 +1,15 @@
 # Bill of Materials (BOM) — Modular CoreXY Tool Machine
 
-This BOM is structured for building from scratch around an **`600 × 600 × 18 mm` MDF baseboard**, reusing your existing **2× NEMA 17 steppers** and **Ender 3 V2**, and using **standard uncut off-the-shelf 500 mm extrusions and 450 mm linear rails** (zero metal cutting required).
+This BOM specifies all hardware required to build the platform around a **`600 × 600 × 18 mm` MDF baseboard**, standard **NEMA 17 steppers**, an **FDM 3D printer (`220 × 220 mm` bed)**, and **uncut off-the-shelf `500 mm` extrusions and `450 mm` linear rails** (zero metal cutting required).
 
 ---
 
-## 0. Already Owned by You
+## 0. Base Fabrication Equipment & Standard Steppers
 
 | Qty | Item | Notes |
 | :---: | :--- | :--- |
 | **2** | **NEMA 17 Stepper Motors** (40–48 mm body, 1.8°, 5 mm shaft) | Mounted stationary at rear (`Motor A` & `Motor B`). Check shaft length (`>= 20 mm`) for 20T pulley. |
-| **1** | **Creality Ender 3 V2 3D Printer** | Prints all 17 structural brackets, mounts, carriage, toolheads, and electronics box (`~800 g` PETG/PLA+). |
+| **1** | **FDM 3D Printer (`>= 220 × 220 mm`, e.g. Ender 3 V2)** | Prints all 17 structural brackets, mounts, carriage, toolheads, and electronics box (`~800 g` PETG/PLA+). |
 
 ---
 
@@ -81,7 +81,7 @@ This BOM is structured for building from scratch around an **`600 × 600 × 18 m
 
 ## 4. Phase 2 Upgrade — 3-Axis PCB Isolation Milling (~€65–€90)
 
-Buy these later when you are ready to swap on the **3rd Z-Axis Spindle Toolhead**:
+Additional components required to add the **3rd Z-Axis Spindle Toolhead**:
 
 | Qty | Part | Exact Specification | Est. Subtotal (€) |
 | :---: | :--- | :--- | :---: |

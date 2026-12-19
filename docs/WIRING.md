@@ -13,8 +13,8 @@ This guide covers both the **Recommended Primary Controller (`MKS DLC32 v2.1` + 
 2. **E-Stop Mushroom Switch (NC):** Wire in series on the **`+24V` positive feed** between the PSU `+V` terminal and the MKS DLC32 `DC IN +` screw terminal. Hitting the mushroom cuts `24V` instantly to motors, controller, and laser.
 3. **12V Laser Exception:** If your diode laser is **12V** (check its label!), add a **24V → 12V 5A Buck Converter** and feed `+12V` directly to `GX16 Pin 1`. **CRITICAL:** Bond the `GND` of the 24V PSU, 12V Buck, MKS DLC32, and Laser at a single common ground!
 
-### 1.2 Identifying Your NEMA 17 Stepper Coil Pairs (Never Guess!)
-Your existing NEMA 17 motors may have non-standard wire colors. Before plugging them in:
+### 1.2 Identifying NEMA 17 Stepper Coil Pairs
+NEMA 17 steppers often use non-standard wire colors. Before connecting motors to drivers:
 1. Unplug the motor from everything.
 2. Touch two motor wires together and spin the shaft by hand.
 3. When you feel strong **magnetic resistance (detent cogging)**, those two wires are **Coil A (`1A / 1B`)**. The remaining two wires are **Coil B (`2A / 2B`)** (confirm with a multimeter: `~1.5–4.0 Ω` across a coil pair, infinite `OL` between separate coils).
