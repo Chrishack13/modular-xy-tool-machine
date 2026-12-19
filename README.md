@@ -1,6 +1,6 @@
 # Modular CoreXY Desktop Tool Machine — 2-Axis Diode Laser to 3-Axis PCB CNC
 
-[![Interactive 3D Simulator](https://img.shields.io/badge/3D%20Simulator-Three.js%20Interactive-38bdf8?style=for-the-badge&logo=three.js&logoColor=white)](docs/index.html)
+[![Interactive 3D Simulator](https://img.shields.io/badge/3D%20Simulator-Live%20GitHub%20Pages-38bdf8?style=for-the-badge&logo=three.js&logoColor=white)](https://chrishack13.github.io/modular-xy-tool-machine/)
 [![OpenSCAD](https://img.shields.io/badge/CAD-OpenSCAD%20Parametric-f97316?style=for-the-badge)](cad/machine_showcase.scad)
 [![3D Printable](https://img.shields.io/badge/3D%20Print-Ender%203%20V2%20PETG-22c55e?style=for-the-badge)](stl/printed_parts)
 [![Firmware](https://img.shields.io/badge/Firmware-FluidNC%20%7C%20grblHAL%20STM32-a855f7?style=for-the-badge)](firmware)
@@ -8,10 +8,17 @@
 
 ![Modular CoreXY Desktop Tool Machine Showcase](media/renders/showcase_banner.png)
 
-> **Interactive 3D Kinematics Simulator (`Three.js`):**
-> This repository includes a full browser-based **3D mechanical simulator** ([`docs/index.html`](docs/index.html)) supporting free orbit/zoom, live toolhead swapping (**Diode Laser**, **Pen/PCB Plotter**, and **3-Axis PCB CNC**), real-time CoreXY `X/Y/Z` kinematics with synchronized dual-plane belts and pulleys, exploded toolhead inspection, and simulated toolpath tracing.
-> - **Local launch (Windows):** Run [`launch_3d_viewer.bat`](launch_3d_viewer.bat) or `python scripts/serve_viewer.py` to open the interactive viewer in a browser.
-> - **Direct GitHub 3D preview:** Open any full-assembly file in [`stl/showcase/`](stl/showcase) to inspect the machine natively inside GitHub's 3D STL viewer.
+> **Launch the interactive 3D kinematics simulator:** **[chrishack13.github.io/modular-xy-tool-machine](https://chrishack13.github.io/modular-xy-tool-machine/)** — orbit and zoom the full `600 × 600 mm` CoreXY assembly in Three.js, swap toolheads live (**Diode Laser**, **Pen/PCB Plotter**, **3-Axis PCB CNC**), jog `X / Y / Z` axes with synchronized dual-plane belts & spinning rear motors, explode the `45°` dovetail quick-change carriage, and run live simulated laser/PCB toolpaths.
+
+---
+
+## Live Dual-Plane CoreXY Kinematics Preview
+
+The animation below illustrates the exact differential kinematics ($\Delta A = \Delta X + \Delta Y$, $\Delta B = \Delta X - \Delta Y$), stationary rear NEMA 17 pulley rotation, dual-plane `10 mm` GT2 belt routing (`Z = 138 mm` / `Z = 120 mm`), and interchangeable Phase 1 → Phase 2 toolheads. Click the preview or the badge above to open the **[Full Interactive 3D Three.js Simulator](https://chrishack13.github.io/modular-xy-tool-machine/)**.
+
+[![Modular CoreXY Live Kinematics Simulation](media/corexy_live_simulation.gif)](https://chrishack13.github.io/modular-xy-tool-machine/)
+
+*(Offline local launch is also available via [`launch_3d_viewer.bat`](launch_3d_viewer.bat) or `python scripts/serve_viewer.py`, and full-assembly `.stl` files in [`stl/showcase/`](stl/showcase) can be inspected directly inside GitHub's native 3D STL viewer.)*
 
 ---
 
@@ -207,11 +214,13 @@ modular-xy-tool-machine/
 │   ├── fluidnc/                        # Phase 1 Laser & Phase 2 PCB CNC YAML configs
 │   └── grblhal_stm32/                  # STM32F446RE / F411 pinout & grblHAL setup
 ├── media/
+│   ├── corexy_live_simulation.gif      # Live animated Dual-Plane CoreXY kinematics preview
 │   ├── renders/                        # High-resolution CAD renders & hero showcase banner
 │   └── diagrams/                       # Dual-plane CoreXY belt & controller wiring schematics
 ├── scripts/
 │   ├── build_assets.py                 # Automated OpenSCAD STL & render pipeline
 │   ├── generate_diagrams.py            # Programmatic schematic & belt-routing generator
+│   ├── generate_live_gif.py            # Live CoreXY kinematics GIF generator
 │   └── serve_viewer.py                 # Local HTTP server for the 3D simulator
 ├── launch_3d_viewer.bat
 ├── LICENSE
